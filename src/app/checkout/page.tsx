@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+const API_URL = "http://localhost:5000/api";
+
 type CartItem = {
   id: string;
   name: string;
@@ -81,43 +83,98 @@ export default function CheckoutPage() {
     }));
   };
 
-  const handlePlaceOrder = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+ const handlePlaceOrder = async (
+  event: React.FormEvent<HTMLFormElement>
+) => {
+  event.preventDefault();
 
-    if (cart.length === 0) {
-      toast.error("Your cart is empty.");
-      return;
-    }
+  if (cart.length === 0) {
+    toast.error("Your cart is empty.");
+    return;
+  }
 
-    if (
-      !formData.fullName.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.address.trim() ||
-      !formData.city.trim()
-    ) {
-      toast.error("Please complete all required fields.");
-      return;
-    }
+  if (!localStorage.getItem("greenbasket-token")) {
+    toast.error("Please login before placing an order.");
+    router.push("/login");
+    return;
+  }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      toast.error("Please enter a valid email address.");
-      return;
-    }
+  if (
+    !formData.fullName.trim() ||
+    !formData.email.trim() ||
+    !formData.phone.trim() ||
+    !formData.address.trim() ||
+    !formData.city.trim() ||
+    !formData.postalCode.trim()
+  ) {
+    toast.error("Please complete all required fields.");
+    return;
+  }
 
-    if (!/^[0-9+\-\s]{8,15}$/.test(formData.phone)) {
-      toast.error("Please enter a valid phone number.");
-      return;
-    }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    toast.error("Please enter a valid email address.");
+    return;
+  }
 
+  if (!/^[0-9+\-\s]{8,15}$/.test(formData.phone)) {
+    toast.error("Please enter a valid phone number.");
+    return;
+  }
+
+  if (paymentMethod !== "cod") {
+    toast.error("Online payment is not available yet. Please choose COD.");
+    return;
+  }
+
+  try {
     setIsLoading(true);
 
-    toast.info(
-      "Checkout UI is ready. Backend order processing and payment integration are coming next."
-    );
+    const token = localStorage.getItem("greenbasket-token");
 
+    const response = await fetch(`${API_URL}/orders`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        items: cart.map((item) => ({
+          product: item.id,
+          quantity: item.quantity,
+        })),
+        deliveryAddress: formData.address.trim(),
+        phone: formData.phone.trim(),
+        city: formData.city.trim(),
+        postalCode: formData.postalCode.trim(),
+        notes: formData.notes.trim(),
+        paymentMethod: "cash_on_delivery",
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to place order.");
+    }
+
+    localStorage.removeItem("greenbasket-cart");
+    window.dispatchEvent(new Event("greenbasket-update"));
+
+    setCart([]);
+
+    toast.success("Your order has been placed successfully!");
+
+    router.push("/shop");
+  } catch (error) {
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong. Please try again."
+    );
+  } finally {
     setIsLoading(false);
-  };
+  }
+};
 
   if (cart.length === 0) {
     return (
@@ -345,6 +402,7 @@ export default function CheckoutPage() {
                       value={formData.postalCode}
                       onChange={handleChange}
                       placeholder="Postal code"
+                      required
                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                     />
                   </div>
