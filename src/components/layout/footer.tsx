@@ -20,7 +20,7 @@ const quickLinks = [
 const supportLinks = [
   { label: "My Account", href: "/profile" },
   { label: "Shopping Cart", href: "/cart" },
-  { label: "My Orders", href: "/dashboard/customer/orders" },
+  { label: "My Orders", href: "/orders" },
   { label: "Contact Us", href: "/contact" },
 ];
 

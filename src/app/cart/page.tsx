@@ -263,12 +263,12 @@ export default function CartPage() {
               </div>
 
               <Link
-                href="/login"
-                className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#174C3C] text-sm font-semibold text-white transition hover:bg-[#10392D]"
-              >
-                Proceed to Checkout
-                <ArrowLeft size={17} className="rotate-180" />
-              </Link>
+  href="/checkout"
+  className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#174C3C] text-sm font-semibold text-white transition hover:bg-[#10392D]"
+>
+  Proceed to Checkout
+  <ArrowLeft size={17} className="rotate-180" />
+</Link>
 
               <div className="mt-6 space-y-4 border-t border-gray-100 pt-5">
                 <div className="flex items-center gap-3 text-xs text-gray-500">

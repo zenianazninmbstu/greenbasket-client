@@ -598,10 +598,9 @@ export default function CheckoutPage() {
                   size={19}
                   className="mt-0.5 shrink-0 text-green-700"
                 />
-                <p className="text-xs leading-relaxed text-green-800">
-                  Your information is protected. Secure order processing will
-                  be connected with the backend.
-                </p>
+                <p className="text-xs text-gray-500">
+  Your information is protected. Your order will be securely processed through our backend.
+</p>
               </div>
 
               <p className="mt-4 text-center text-xs text-gray-400">
