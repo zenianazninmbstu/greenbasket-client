@@ -1,0 +1,235 @@
+
+"use client";
+
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  ShoppingBasket,
+  ShoppingCart,
+  Menu,
+  X,
+  UserRound,
+  LogOut,
+} from "lucide-react";
+import { toast } from "sonner";
+
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/shop" },
+];
+
+export default function Navbar() {
+  const router = useRouter();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState<{ name: string; role: string } | null>(
+    null,
+  );
+  const [cartCount, setCartCount] = useState(0);
+
+  useEffect(() => {
+    const syncNavbar = () => {
+      const savedUser = localStorage.getItem("greenbasket-user");
+
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch {
+          localStorage.removeItem("greenbasket-user");
+          setUser(null);
+        }
+      } else {
+        setUser(null);
+      }
+
+      const savedCart = localStorage.getItem("greenbasket-cart");
+      if (savedCart) {
+        try {
+          const cart = JSON.parse(savedCart);
+          setCartCount(
+            Array.isArray(cart)
+              ? cart.reduce(
+                  (total: number, item: { quantity?: number }) =>
+                    total + (item.quantity || 0),
+                  0,
+                )
+              : 0,
+          );
+        } catch {
+          setCartCount(0);
+        }
+      } else {
+        setCartCount(0);
+      }
+    };
+
+    syncNavbar();
+    window.addEventListener("storage", syncNavbar);
+    window.addEventListener("greenbasket-update", syncNavbar);
+
+    return () => {
+      window.removeEventListener("storage", syncNavbar);
+      window.removeEventListener("greenbasket-update", syncNavbar);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("greenbasket-token");
+    localStorage.removeItem("greenbasket-user");
+
+    setUser(null);
+    setIsMenuOpen(false);
+    toast.success("Logged out successfully!");
+    router.push("/login");
+    router.refresh();
+  };
+
+  const cartLink = (
+    <Link
+      href="/cart"
+      className="relative rounded-full p-2 text-gray-700 transition-colors hover:bg-green-50 hover:text-green-700"
+      aria-label="Shopping cart"
+    >
+      <ShoppingCart size={22} />
+      {cartCount > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-green-600 px-1 text-xs font-bold text-white">
+          {cartCount}
+        </span>
+      )}
+    </Link>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-green-100 bg-white/95 shadow-sm backdrop-blur-md">
+      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white">
+            <ShoppingBasket size={25} strokeWidth={2.2} />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-green-800 sm:text-2xl">
+              GreenBasket
+            </h1>
+            <p className="text-[10px] font-medium tracking-widest text-gray-500">
+              FRESHNESS DELIVERED
+            </p>
+          </div>
+        </Link>
+
+        <div className="hidden items-center gap-8 md:flex">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm font-semibold text-gray-700 transition-colors hover:text-green-600"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden items-center gap-4 md:flex">
+          {cartLink}
+
+          {user ? (
+            <>
+              <span className="flex items-center gap-2 text-sm font-semibold text-green-800">
+                <UserRound size={18} />
+                {user.name}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-2 rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+              >
+                <LogOut size={17} />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="flex items-center gap-2 rounded-full border border-green-600 px-5 py-2.5 text-sm font-semibold text-green-700 transition-all hover:bg-green-50"
+              >
+                <UserRound size={17} />
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-green-700 hover:shadow-md"
+              >
+                Register
+              </Link>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3 md:hidden">
+          {cartLink}
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="rounded-lg p-2 text-gray-700 hover:bg-green-50"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          >
+            {isMenuOpen ? <X size={25} /> : <Menu size={25} />}
+          </button>
+        </div>
+      </nav>
+
+      {isMenuOpen && (
+        <div className="border-t border-green-100 bg-white px-4 py-5 md:hidden">
+          <div className="flex flex-col gap-4">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setIsMenuOpen(false)}
+                className="rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-green-50 hover:text-green-700"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div className="border-t border-gray-100 pt-4">
+              {user ? (
+                <div className="flex flex-col gap-3">
+                  <p className="px-3 text-sm font-semibold text-green-800">
+                    <UserRound size={16} className="mr-2 inline" />
+                    {user.name}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-2 rounded-full border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600"
+                  >
+                    <LogOut size={17} />
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    href="/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-full border border-green-600 px-4 py-2.5 text-center text-sm font-semibold text-green-700"
+                  >
+                    Login
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="rounded-full bg-green-600 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

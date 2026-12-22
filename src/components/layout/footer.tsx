@@ -1,0 +1,175 @@
+import Link from "next/link";
+import {
+  ShoppingBasket,
+  Globe,
+  Camera,
+  MessageCircle,
+  Mail,
+  Phone,
+  MapPin,
+  ArrowRight,
+} from "lucide-react";
+
+const quickLinks = [
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/shop" },
+  { label: "Login", href: "/login" },
+  { label: "Register", href: "/register" },
+];
+
+const supportLinks = [
+  { label: "My Account", href: "/profile" },
+  { label: "Shopping Cart", href: "/cart" },
+  { label: "My Orders", href: "/dashboard/customer/orders" },
+  { label: "Contact Us", href: "/contact" },
+];
+
+export default function Footer() {
+  return (
+    <footer className="bg-[#102F23] text-white">
+      <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          {/* Brand Information */}
+          <div>
+            <Link href="/" className="inline-flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D8F36A] text-green-950">
+                <ShoppingBasket size={26} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight">
+                  GreenBasket
+                </h2>
+                <p className="text-[10px] font-semibold tracking-[0.2em] text-green-200">
+                  FRESHNESS DELIVERED
+                </p>
+              </div>
+            </Link>
+
+            <p className="mt-5 max-w-xs text-sm leading-7 text-green-100/70">
+              Your trusted online grocery marketplace. Shop fresh fruits,
+              vegetables, and everyday essentials with convenience.
+            </p>
+
+            <div className="mt-6 flex items-center gap-3">
+  <a
+    href="https://facebook.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Facebook"
+    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+  >
+    <Globe size={18} />
+  </a>
+
+  <a
+    href="https://instagram.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Instagram"
+    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+  >
+    <Camera size={18} />
+  </a>
+
+  <a
+    href="https://twitter.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Twitter"
+    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+  >
+    <MessageCircle size={18} />
+  </a>
+</div>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h3 className="text-lg font-bold">Quick Links</h3>
+            <div className="mt-5 flex flex-col gap-3">
+              {quickLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex items-center gap-2 text-sm text-green-100/70 transition hover:translate-x-1 hover:text-[#D8F36A]"
+                >
+                  <ArrowRight size={14} />
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Customer Support */}
+          <div>
+            <h3 className="text-lg font-bold">Customer Support</h3>
+            <div className="mt-5 flex flex-col gap-3">
+              {supportLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="flex items-center gap-2 text-sm text-green-100/70 transition hover:translate-x-1 hover:text-[#D8F36A]"
+                >
+                  <ArrowRight size={14} />
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Contact Information */}
+          <div>
+            <h3 className="text-lg font-bold">Get In Touch</h3>
+
+            <div className="mt-5 flex flex-col gap-5">
+              <div className="flex items-start gap-3">
+                <MapPin size={19} className="mt-1 shrink-0 text-[#D8F36A]" />
+                <p className="text-sm leading-6 text-green-100/70">
+                  Bangladesh
+                  <br />
+                  Delivering freshness to your doorstep.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Phone size={18} className="shrink-0 text-[#D8F36A]" />
+                <a
+                  href="tel:+8801000000000"
+                  className="text-sm text-green-100/70 transition hover:text-[#D8F36A]"
+                >
+                  +880 1000-000000
+                </a>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Mail size={18} className="shrink-0 text-[#D8F36A]" />
+                <a
+                  href="mailto:support@greenbasket.com"
+                  className="break-all text-sm text-green-100/70 transition hover:text-[#D8F36A]"
+                >
+                  support@greenbasket.com
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Footer */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
+          <p className="text-xs leading-6 text-green-100/60 sm:text-sm">
+            © {new Date().getFullYear()} GreenBasket. All rights reserved.
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-5 text-xs text-green-100/60 sm:text-sm">
+            <Link href="/privacy" className="transition hover:text-[#D8F36A]">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition hover:text-[#D8F36A]">
+              Terms & Conditions
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

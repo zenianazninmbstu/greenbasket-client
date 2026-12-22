@@ -1,0 +1,415 @@
+
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Search,
+  ShoppingCart,
+  SlidersHorizontal,
+  Leaf,
+  Package,
+} from "lucide-react";
+import { toast } from "sonner";
+
+const API_URL = "http://localhost:5000/api";
+
+const categories = [
+  "All",
+  "Fresh Fruits",
+  "Vegetables",
+  "Dairy & Eggs",
+  "Meat & Fish",
+  "Bakery",
+  "Beverages",
+];
+
+type Product = {
+  _id: string;
+  name: string;
+  description: string;
+  category: string;
+  price: number;
+  originalPrice?: number;
+  image: string;
+  stock: number;
+  unit: string;
+  store: string;
+};
+
+type CartItem = {
+  id: string;
+  name: string;
+  category: string;
+  store: string;
+  unit: string;
+  price: number;
+  image: string;
+  quantity: number;
+};
+
+export default function ShopPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [sort, setSort] = useState("featured");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          `${API_URL}/products?page=1&limit=100`
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to load products.");
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.message || "Could not load products.");
+        }
+
+        setProducts(data.products || []);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Something went wrong."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const filteredProducts = useMemo(() => {
+    let result = products.filter((product) => {
+      const searchTerm = search.toLowerCase();
+
+      const matchesSearch =
+        product.name.toLowerCase().includes(searchTerm) ||
+        product.category.toLowerCase().includes(searchTerm) ||
+        product.description?.toLowerCase().includes(searchTerm);
+
+      const matchesCategory =
+        activeCategory === "All" ||
+        product.category === activeCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+
+    if (sort === "low") {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sort === "high") {
+      result = [...result].sort((a, b) => b.price - a.price);
+    }
+
+    return result;
+  }, [products, search, activeCategory, sort]);
+
+  const handleAddToCart = (product: Product) => {
+    if (product.stock <= 0) {
+      toast.error("This product is out of stock.");
+      return;
+    }
+
+    try {
+      const savedCart = localStorage.getItem("greenbasket-cart");
+      const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
+
+      const existingItem = cart.find((item) => item.id === product._id);
+
+      if (existingItem) {
+        if (existingItem.quantity >= product.stock) {
+          toast.error("Maximum available stock reached.");
+          return;
+        }
+
+        existingItem.quantity += 1;
+      } else {
+        cart.push({
+          id: product._id,
+          name: product.name,
+          category: product.category,
+          store: "GreenBasket Store",
+          unit: product.unit,
+          price: product.price,
+          image: product.image,
+          quantity: 1,
+        });
+      }
+
+      localStorage.setItem("greenbasket-cart", JSON.stringify(cart));
+      window.dispatchEvent(new Event("greenbasket-update"));
+
+      toast.success(`${product.name} added to cart!`);
+    } catch {
+      toast.error("Could not add product to cart.");
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-[#F8FAF7]">
+      <section className="bg-[#174C3C] px-4 py-14 text-white sm:py-20">
+        <div className="mx-auto max-w-7xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="max-w-2xl"
+          >
+            <div className="mb-4 flex items-center gap-2 text-sm font-medium text-green-200">
+              <Leaf size={17} />
+              FRESHNESS DELIVERED
+            </div>
+
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Explore Our <span className="text-[#B9E4A5]">Fresh</span> Market
+            </h1>
+
+            <p className="mt-5 max-w-xl text-sm leading-7 text-green-100 sm:text-base">
+              Discover fresh fruits, vegetables, dairy products and everyday
+              essentials at great prices. Quality groceries, delivered with care.
+            </p>
+          </motion.div>
+
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1 sm:max-w-xl">
+              <Search
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                size={20}
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search products or categories..."
+                className="h-13 w-full rounded-xl border border-white/20 bg-white px-12 text-sm text-gray-800 outline-none transition focus:ring-4 focus:ring-green-300/30"
+              />
+            </div>
+
+            <Link
+              href="/cart"
+              className="flex h-13 items-center justify-center gap-2 rounded-xl bg-[#C5E8B2] px-6 text-sm font-semibold text-[#174C3C] transition hover:bg-white"
+            >
+              <ShoppingCart size={18} />
+              View Cart
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
+        <div className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div>
+            <p className="text-sm font-semibold text-[#39815F]">
+              OUR COLLECTION
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+              Shop Fresh Products
+            </h2>
+            <p className="mt-2 text-sm text-gray-500">
+              Find everything you need for your kitchen.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <SlidersHorizontal size={17} />
+              Sort by:
+            </div>
+
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="h-11 rounded-lg border border-gray-200 bg-white px-4 text-sm text-gray-700 outline-none focus:border-[#39815F]"
+            >
+              <option value="featured">Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
+          {categories.map((category) => (
+            <button
+              key={category}
+              onClick={() => setActiveCategory(category)}
+              className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-medium transition ${
+                activeCategory === category
+                  ? "bg-[#174C3C] text-white shadow-md"
+                  : "border border-gray-200 bg-white text-gray-600 hover:border-[#39815F] hover:text-[#174C3C]"
+              }`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className="mb-5 flex items-center justify-between">
+          <p className="text-sm text-gray-500">
+            Showing{" "}
+            <span className="font-semibold text-gray-900">
+              {filteredProducts.length}
+            </span>{" "}
+            products
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-96 animate-pulse rounded-2xl bg-white shadow-sm"
+              />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-white px-5 py-16 text-center">
+            <Package className="mx-auto text-red-400" size={42} />
+            <h3 className="mt-4 text-lg font-bold text-gray-800">
+              Unable to load products
+            </h3>
+            <p className="mt-2 text-sm text-gray-500">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-5 rounded-lg bg-[#174C3C] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredProducts.map((product, index) => {
+              const oldPrice = product.originalPrice || 0;
+              const discount =
+                oldPrice > product.price
+                  ? Math.round(((oldPrice - product.price) / oldPrice) * 100)
+                  : 0;
+
+              return (
+                <motion.article
+                  key={product._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, delay: index * 0.04 }}
+                  whileHover={{ y: -5 }}
+                  className="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-xl"
+                >
+                 <Link
+  href={`/shop/${product._id}`}
+  className="relative block h-56 overflow-hidden bg-gray-100"
+>
+  <img
+    src={product.image}
+    alt={product.name}
+    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+    onError={(event) => {
+      event.currentTarget.onerror = null;
+      event.currentTarget.src =
+        "https://images.unsplash.com/photo-1590502593747-42a996133562?w=900&q=90";
+    }}
+  />
+
+  {discount > 0 && (
+    <span className="absolute left-3 top-3 rounded-full bg-[#174C3C] px-3 py-1.5 text-xs font-semibold text-white">
+      {discount}% OFF
+    </span>
+  )}
+
+  {product.stock === 0 && (
+    <div className="absolute inset-0 flex items-center justify-center bg-black/45">
+      <span className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-red-600">
+        Out of Stock
+      </span>
+    </div>
+  )}
+</Link>
+                  <div className="p-4">
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#39815F]">
+                        {product.category}
+                      </span>
+                      <span
+                        className={`text-xs font-medium ${
+                          product.stock > 0
+                            ? "text-green-600"
+                            : "text-red-500"
+                        }`}
+                      >
+                        {product.stock > 0
+                          ? `${product.stock} available`
+                          : "Unavailable"}
+                      </span>
+                    </div>
+
+                    <Link href={`/shop/${product._id}`}>
+                      <h3 className="line-clamp-1 text-lg font-bold text-gray-900 hover:text-[#39815F]">
+                        {product.name}
+                      </h3>
+                    </Link>
+
+                    <p className="mt-1 text-xs text-gray-500">
+                      GreenBasket Store · {product.unit}
+                    </p>
+
+                    <div className="mt-4 flex items-center gap-2">
+                      <span className="text-xl font-bold text-[#174C3C]">
+                        ৳{product.price}
+                      </span>
+                      {oldPrice > product.price && (
+                        <span className="text-sm text-gray-400 line-through">
+                          ৳{oldPrice}
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      disabled={product.stock === 0}
+                      onClick={() => handleAddToCart(product)}
+                      className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#174C3C] text-sm font-semibold text-white transition hover:bg-[#10392D] disabled:cursor-not-allowed disabled:bg-gray-300"
+                    >
+                      <ShoppingCart size={17} />
+                      {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
+                    </button>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
+            <Package className="mx-auto text-gray-400" size={42} />
+            <h3 className="mt-4 text-lg font-bold text-gray-800">
+              No products found
+            </h3>
+            <p className="mt-2 text-sm text-gray-500">
+              Try another search term or select a different category.
+            </p>
+            <button
+              onClick={() => {
+                setSearch("");
+                setActiveCategory("All");
+              }}
+              className="mt-5 rounded-lg bg-[#174C3C] px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Clear Filters
+            </button>
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
