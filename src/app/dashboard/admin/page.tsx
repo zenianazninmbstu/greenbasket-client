@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -42,7 +43,8 @@ const navigation = [
 ];
 
 export default function AdminDashboard() {
-const [sidebarOpen, setSidebarOpen] = useState(false);
+  const router = useRouter();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
 
 const [stats, setStats] = useState<Stats>({
@@ -58,44 +60,67 @@ const [stats, setStats] = useState<Stats>({
 const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+  const verifyAdmin = async () => {
     const token = localStorage.getItem("greenbasket-token");
 
     if (!token) {
       toast.error("Please login first");
-      window.location.href = "/login";
+      router.replace("/login");
       return;
     }
 
-    const fetchDashboard = async () => {
-      try {
-        const response = await fetch(
-          "http://localhost:5000/api/admin/stats",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          throw new Error("Dashboard statistics are not available yet");
+    try {
+      const authResponse = await fetch(
+        "http://localhost:5000/api/auth/me",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
         }
+      );
 
-        const result = await response.json();
+      const authData = await authResponse.json();
 
-        if (result.success && result.stats) {
-          setStats(result.stats);
-        }
-      } catch (error) {
-        console.error("Dashboard error:", error);
-        toast.error("Could not load dashboard statistics");
-      } finally {
-        setLoading(false);
+      if (!authResponse.ok || authData.user?.role !== "admin") {
+        toast.error("Access denied. Admin permission required.");
+        localStorage.removeItem("greenbasket-token");
+        router.replace("/login");
+        return;
       }
-    };
 
-    fetchDashboard();
-  }, []);
+      const statsResponse = await fetch(
+        "http://localhost:5000/api/admin/stats",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        }
+      );
+
+      const statsData = await statsResponse.json();
+
+      if (!statsResponse.ok) {
+        throw new Error(
+          statsData.message || "Could not load dashboard statistics"
+        );
+      }
+
+      if (statsData.success && statsData.stats) {
+        setStats(statsData.stats);
+      }
+    } catch (error) {
+      console.error("Dashboard error:", error);
+      toast.error("Could not verify admin access");
+      router.replace("/login");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  verifyAdmin();
+}, [router]);
 
  const statCards = [
   {

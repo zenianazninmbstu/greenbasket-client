@@ -3,10 +3,32 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Package, RefreshCw, ArrowLeft } from "lucide-react";
+import {
+  Package,
+  RefreshCw,
+  ArrowLeft,
+  PackageCheck,
+  AlertTriangle,
+  XCircle,
+  ClipboardList,
+  Wallet,
+  ShoppingBasket,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 
 const API_URL = "http://localhost:5000/api";
+
+interface ManagerStats {
+  totalProducts: number;
+  availableProducts: number;
+  lowStockProducts: number;
+  outOfStockProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+  totalSales: number;
+}
 
 interface Order {
   _id: string;
@@ -35,11 +57,52 @@ const statuses = [
 
 export default function ManagerDashboard() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [stats, setStats] = useState<ManagerStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState("");
 
+  const getToken = () => {
+    return localStorage.getItem("greenbasket-token");
+  };
+
+  const fetchStats = async () => {
+    const token = getToken();
+
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
+
+    try {
+      setStatsLoading(true);
+
+      const response = await fetch(`${API_URL}/manager/stats`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load statistics.");
+      }
+
+      setStats(data.stats);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to load statistics."
+      );
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
   const fetchOrders = async () => {
-    const token = localStorage.getItem("greenbasket-token");
+    const token = getToken();
 
     if (!token) {
       window.location.href = "/login";
@@ -62,48 +125,126 @@ export default function ManagerDashboard() {
       setOrders(data.orders || []);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to load orders."
+        error instanceof Error
+          ? error.message
+          : "Failed to load orders."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const refreshDashboard = async () => {
+    await Promise.all([fetchStats(), fetchOrders()]);
+  };
+
   useEffect(() => {
-    fetchOrders();
+    refreshDashboard();
   }, []);
 
   const updateStatus = async (orderId: string, status: string) => {
-    const token = localStorage.getItem("greenbasket-token");
+    const token = getToken();
+
+    if (!token) {
+      window.location.href = "/login";
+      return;
+    }
 
     try {
       setUpdatingId(orderId);
 
-      const response = await fetch(`${API_URL}/orders/${orderId}/status`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status }),
-      });
+      const response = await fetch(
+        `${API_URL}/orders/${orderId}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ status }),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "Could not update order status.");
+        throw new Error(
+          data.message || "Could not update order status."
+        );
       }
 
       toast.success("Order status updated.");
-      await fetchOrders();
+      await refreshDashboard();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       );
     } finally {
       setUpdatingId("");
     }
   };
+
+  const statCards = [
+    {
+      title: "Total Products",
+      value: stats?.totalProducts,
+      icon: Package,
+      color: "text-green-700",
+      bg: "bg-green-50",
+    },
+    {
+      title: "Available Products",
+      value: stats?.availableProducts,
+      icon: PackageCheck,
+      color: "text-blue-600",
+      bg: "bg-blue-50",
+    },
+    {
+      title: "Low Stock Products",
+      value: stats?.lowStockProducts,
+      icon: AlertTriangle,
+      color: "text-orange-500",
+      bg: "bg-orange-50",
+    },
+    {
+      title: "Out of Stock Products",
+      value: stats?.outOfStockProducts,
+      icon: XCircle,
+      color: "text-red-500",
+      bg: "bg-red-50",
+    },
+    {
+      title: "Total Orders",
+      value: stats?.totalOrders,
+      icon: ClipboardList,
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+    },
+    {
+      title: "Pending Orders",
+      value: stats?.pendingOrders,
+      icon: ShoppingBasket,
+      color: "text-orange-500",
+      bg: "bg-orange-50",
+    },
+    {
+      title: "Completed Orders",
+      value: stats?.completedOrders,
+      icon: Truck,
+      color: "text-teal-600",
+      bg: "bg-teal-50",
+    },
+    {
+      title: "Total Sales",
+      value: stats?.totalSales,
+      icon: Wallet,
+      color: "text-green-700",
+      bg: "bg-green-50",
+      isCurrency: true,
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-[#F8FAF7] px-4 py-10">
@@ -121,37 +262,70 @@ export default function ManagerDashboard() {
               Store Management
             </p>
             <h1 className="mt-2 text-3xl font-bold text-gray-900">
-              Order Dashboard
+              Manager Dashboard
             </h1>
             <p className="mt-2 text-gray-500">
-              Manage and update your store orders.
+              Monitor your store products, orders and sales.
             </p>
           </div>
 
           <button
-            onClick={fetchOrders}
+            onClick={refreshDashboard}
             className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             <RefreshCw size={16} /> Refresh
           </button>
         </div>
 
-        <div className="mb-8 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <Package className="mb-3 text-green-700" size={25} />
-            <p className="text-sm text-gray-500">Total Orders</p>
-            <h2 className="mt-1 text-3xl font-bold text-gray-900">
-              {orders.length}
-            </h2>
-          </div>
+        <div className="mb-10">
+          <h2 className="mb-4 text-xl font-bold text-gray-900">
+            Store Overview
+          </h2>
 
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <Package className="mb-3 text-orange-500" size={25} />
-            <p className="text-sm text-gray-500">Pending Orders</p>
-            <h2 className="mt-1 text-3xl font-bold text-gray-900">
-              {orders.filter((order) => order.status === "pending").length}
-            </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {statCards.map((card) => {
+              const Icon = card.icon;
+
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+                >
+                  <div
+                    className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl ${card.bg}`}
+                  >
+                    <Icon size={23} className={card.color} />
+                  </div>
+
+                  <p className="text-sm text-gray-500">
+                    {card.title}
+                  </p>
+
+                  <h3 className="mt-2 text-2xl font-bold text-gray-900">
+                    {statsLoading
+                      ? "..."
+                      : card.value === undefined
+                        ? "0"
+                        : card.isCurrency
+                          ? `৳${card.value.toLocaleString("en-BD", {
+                              minimumFractionDigits: 2,
+                              maximumFractionDigits: 2,
+                            })}`
+                          : card.value.toLocaleString()}
+                  </h3>
+                </div>
+              );
+            })}
           </div>
+        </div>
+
+        <div className="mb-5">
+          <h2 className="text-xl font-bold text-gray-900">
+            Manage Orders
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            View customer orders and update their status.
+          </p>
         </div>
 
         {loading ? (
@@ -236,6 +410,7 @@ export default function ManagerDashboard() {
                       <label className="mb-2 block text-sm font-semibold text-gray-700">
                         Update Order Status
                       </label>
+
                       <select
                         value={order.status}
                         disabled={updatingId === order._id}
@@ -250,6 +425,7 @@ export default function ManagerDashboard() {
                           </option>
                         ))}
                       </select>
+
                       {updatingId === order._id && (
                         <p className="mt-2 text-xs text-green-700">
                           Updating...
