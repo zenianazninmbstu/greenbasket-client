@@ -23,9 +23,13 @@ import {
 import { toast } from "sonner";
 
 type Stats = {
-  totalUsers: number;
+  totalCustomers: number;
+  totalManagers: number;
+  totalStores: number;
   totalProducts: number;
   totalOrders: number;
+  pendingOrders: number;
+  deliveredOrders: number;
   totalRevenue: number;
 };
 
@@ -38,14 +42,20 @@ const navigation = [
 ];
 
 export default function AdminDashboard() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [stats, setStats] = useState<Stats>({
-    totalUsers: 0,
-    totalProducts: 0,
-    totalOrders: 0,
-    totalRevenue: 0,
-  });
-  const [loading, setLoading] = useState(true);
+const [sidebarOpen, setSidebarOpen] = useState(false);
+
+
+const [stats, setStats] = useState<Stats>({
+  totalCustomers: 0,
+  totalManagers: 0,
+  totalStores: 0,
+  totalProducts: 0,
+  totalOrders: 0,
+  pendingOrders: 0,
+  deliveredOrders: 0,
+  totalRevenue: 0,
+});
+const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem("greenbasket-token");
@@ -87,37 +97,64 @@ export default function AdminDashboard() {
     fetchDashboard();
   }, []);
 
-  const statCards = [
-    {
-      title: "Total Users",
-      value: stats.totalUsers,
-      icon: Users,
-      color: "bg-blue-50 text-blue-600",
-      description: "Registered users",
-    },
-    {
-      title: "Total Products",
-      value: stats.totalProducts,
-      icon: Package,
-      color: "bg-purple-50 text-purple-600",
-      description: "Available products",
-    },
-    {
-      title: "Total Orders",
-      value: stats.totalOrders,
-      icon: ShoppingBag,
-      color: "bg-orange-50 text-orange-600",
-      description: "Customer orders",
-    },
-    {
-      title: "Total Revenue",
-      value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
-      icon: TrendingUp,
-      color: "bg-green-50 text-green-700",
-      description: "Total sales revenue",
-    },
-  ];
-
+ const statCards = [
+  {
+    title: "Total Customers",
+    value: stats.totalCustomers.toLocaleString("en-BD"),
+    icon: Users,
+    color: "bg-blue-50 text-blue-600",
+    description: "Registered customers",
+  },
+  {
+    title: "Total Store Managers",
+    value: stats.totalManagers.toLocaleString("en-BD"),
+    icon: Users,
+    color: "bg-indigo-50 text-indigo-600",
+    description: "Registered store managers",
+  },
+  {
+    title: "Total Stores",
+    value: stats.totalStores.toLocaleString("en-BD"),
+    icon: Leaf,
+    color: "bg-teal-50 text-teal-600",
+    description: "Stores with registered products",
+  },
+  {
+    title: "Total Products",
+    value: stats.totalProducts.toLocaleString("en-BD"),
+    icon: Package,
+    color: "bg-purple-50 text-purple-600",
+    description: "All registered products",
+  },
+  {
+    title: "Total Orders",
+    value: stats.totalOrders.toLocaleString("en-BD"),
+    icon: ShoppingBag,
+    color: "bg-orange-50 text-orange-600",
+    description: "All customer orders",
+  },
+  {
+    title: "Pending Orders",
+    value: stats.pendingOrders.toLocaleString("en-BD"),
+    icon: Clock,
+    color: "bg-amber-50 text-amber-600",
+    description: "Orders awaiting processing",
+  },
+  {
+    title: "Delivered Orders",
+    value: stats.deliveredOrders.toLocaleString("en-BD"),
+    icon: Truck,
+    color: "bg-green-50 text-green-600",
+    description: "Successfully delivered orders",
+  },
+  {
+    title: "Total Revenue",
+    value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
+    icon: TrendingUp,
+    color: "bg-emerald-50 text-emerald-700",
+    description: "Revenue from successful payments",
+  },
+];
   return (
     <div className="min-h-screen bg-[#f6f8f5]">
       {sidebarOpen && (
@@ -298,11 +335,12 @@ export default function AdminDashboard() {
                   const Icon = item.icon;
 
                   return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className="flex items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
-                    >
+                   <Link
+  key={item.name}
+  href={item.href}
+  prefetch={false}
+  className="relative z-10 flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
+>
                       <div className="flex items-center gap-3">
                         <div className="rounded-lg bg-green-50 p-2 text-[#174c35]">
                           <Icon size={20} />
@@ -382,7 +420,7 @@ export default function AdminDashboard() {
                       Analytics integration
                     </p>
                     <p className="text-xs text-gray-500">
-                      Live statistics API integration pending
+                     Live statistics connected with MongoDB
                     </p>
                   </div>
                 </div>
