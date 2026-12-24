@@ -11,6 +11,9 @@ import {
   X,
   UserRound,
   LogOut,
+  ChevronDown,
+  LayoutDashboard,
+  Settings,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -19,12 +22,20 @@ const navLinks = [
   { label: "Shop", href: "/shop" },
 ];
 
+interface NavbarUser {
+  name: string;
+  email?: string;
+  role: string;
+  avatar?: string;
+  profileImage?: string;
+}
+
 export default function Navbar() {
   const router = useRouter();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [user, setUser] = useState<{ name: string; role: string } | null>(
-    null,
-  );
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [user, setUser] = useState<NavbarUser | null>(null);
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
@@ -43,6 +54,7 @@ export default function Navbar() {
       }
 
       const savedCart = localStorage.getItem("greenbasket-cart");
+
       if (savedCart) {
         try {
           const cart = JSON.parse(savedCart);
@@ -51,9 +63,9 @@ export default function Navbar() {
               ? cart.reduce(
                   (total: number, item: { quantity?: number }) =>
                     total + (item.quantity || 0),
-                  0,
+                  0
                 )
-              : 0,
+              : 0
           );
         } catch {
           setCartCount(0);
@@ -78,11 +90,29 @@ export default function Navbar() {
     localStorage.removeItem("greenbasket-user");
 
     setUser(null);
+    setIsProfileOpen(false);
     setIsMenuOpen(false);
+
     toast.success("Logged out successfully!");
     router.push("/login");
     router.refresh();
   };
+
+  const getDashboardLink = () => {
+    switch (user?.role) {
+      case "admin":
+        return "/dashboard/admin";
+      case "store_manager":
+        return "/dashboard/manager";
+      case "customer":
+        return "/dashboard/customer";
+      default:
+        return "/dashboard";
+    }
+  };
+
+  const profileImage = user?.avatar || user?.profileImage;
+  const initial = user?.name?.charAt(0).toUpperCase() || "U";
 
   const cartLink = (
     <Link
@@ -97,6 +127,20 @@ export default function Navbar() {
         </span>
       )}
     </Link>
+  );
+
+  const avatar = (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-green-100 bg-green-100 text-sm font-bold text-green-800">
+      {profileImage ? (
+        <img
+          src={profileImage}
+          alt="Profile"
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        initial
+      )}
+    </div>
   );
 
   return (
@@ -132,20 +176,90 @@ export default function Navbar() {
           {cartLink}
 
           {user ? (
-            <>
-              <span className="flex items-center gap-2 text-sm font-semibold text-green-800">
-                <UserRound size={18} />
-                {user.name}
-              </span>
+            <div className="relative">
               <button
                 type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-2 rounded-full border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                onClick={() => setIsProfileOpen(!isProfileOpen)}
+                className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1.5 pl-1.5 pr-3 transition hover:border-green-300 hover:bg-green-50"
               >
-                <LogOut size={17} />
-                Logout
+                {avatar}
+                <div className="text-left">
+                  <p className="max-w-28 truncate text-sm font-semibold text-gray-800">
+                    {user.name}
+                  </p>
+                  <p className="text-xs capitalize text-green-700">
+                    {user.role.replace("_", " ")}
+                  </p>
+                </div>
+                <ChevronDown
+                  size={16}
+                  className={`text-gray-500 transition ${
+                    isProfileOpen ? "rotate-180" : ""
+                  }`}
+                />
               </button>
-            </>
+
+              {isProfileOpen && (
+                <div className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl">
+                  <div className="border-b border-gray-100 bg-green-50/70 p-4">
+                    <div className="flex items-center gap-3">
+                      {avatar}
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-gray-900">
+                          {user.name}
+                        </p>
+                        <p className="truncate text-xs text-gray-500">
+                          {user.email || ""}
+                        </p>
+                        <span className="mt-1 inline-block rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold capitalize text-green-800">
+                          {user.role.replace("_", " ")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 p-2">
+                    <Link
+                      href="/profile"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-700"
+                    >
+                      <UserRound size={18} />
+                      My Profile
+                    </Link>
+
+                    <Link
+                      href={getDashboardLink()}
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-700"
+                    >
+                      <LayoutDashboard size={18} />
+                      My Dashboard
+                    </Link>
+
+                    <Link
+                      href="/profile"
+                      onClick={() => setIsProfileOpen(false)}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-green-50 hover:text-green-700"
+                    >
+                      <Settings size={18} />
+                      Account Settings
+                    </Link>
+                  </div>
+
+                  <div className="border-t border-gray-100 p-2">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                    >
+                      <LogOut size={18} />
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <Link
@@ -180,7 +294,7 @@ export default function Navbar() {
 
       {isMenuOpen && (
         <div className="border-t border-green-100 bg-white px-4 py-5 md:hidden">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -194,15 +308,44 @@ export default function Navbar() {
 
             <div className="border-t border-gray-100 pt-4">
               {user ? (
-                <div className="flex flex-col gap-3">
-                  <p className="px-3 text-sm font-semibold text-green-800">
-                    <UserRound size={16} className="mr-2 inline" />
-                    {user.name}
-                  </p>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 rounded-xl bg-green-50 p-3">
+                    {avatar}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-gray-900">
+                        {user.name}
+                      </p>
+                      <p className="text-xs capitalize text-green-700">
+                        {user.role.replace("_", " ")}
+                      </p>
+                      <p className="truncate text-xs text-gray-500">
+                        {user.email || ""}
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href="/profile"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-green-50"
+                  >
+                    <UserRound size={18} />
+                    My Profile
+                  </Link>
+
+                  <Link
+                    href={getDashboardLink()}
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-green-50"
+                  >
+                    <LayoutDashboard size={18} />
+                    My Dashboard
+                  </Link>
+
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex items-center justify-center gap-2 rounded-full border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600"
                   >
                     <LogOut size={17} />
                     Logout
