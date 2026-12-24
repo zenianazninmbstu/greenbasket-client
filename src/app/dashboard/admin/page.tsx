@@ -1,0 +1,401 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  LayoutDashboard,
+  Users,
+  Package,
+  ShoppingBag,
+  CreditCard,
+  TrendingUp,
+  Menu,
+  X,
+  Leaf,
+  LogOut,
+  ArrowUpRight,
+  Clock,
+  CheckCircle,
+  Truck,
+  AlertCircle,
+} from "lucide-react";
+import { toast } from "sonner";
+
+type Stats = {
+  totalUsers: number;
+  totalProducts: number;
+  totalOrders: number;
+  totalRevenue: number;
+};
+
+const navigation = [
+  { name: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+  { name: "Manage Products", href: "/dashboard/admin/products", icon: Package },
+  { name: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+  { name: "Manage Orders", href: "/dashboard/admin/orders", icon: ShoppingBag },
+  { name: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+];
+
+export default function AdminDashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [stats, setStats] = useState<Stats>({
+    totalUsers: 0,
+    totalProducts: 0,
+    totalOrders: 0,
+    totalRevenue: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem("greenbasket-token");
+
+    if (!token) {
+      toast.error("Please login first");
+      window.location.href = "/login";
+      return;
+    }
+
+    const fetchDashboard = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/admin/stats",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Dashboard statistics are not available yet");
+        }
+
+        const result = await response.json();
+
+        if (result.success && result.stats) {
+          setStats(result.stats);
+        }
+      } catch (error) {
+        console.error("Dashboard error:", error);
+        toast.error("Could not load dashboard statistics");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  const statCards = [
+    {
+      title: "Total Users",
+      value: stats.totalUsers,
+      icon: Users,
+      color: "bg-blue-50 text-blue-600",
+      description: "Registered users",
+    },
+    {
+      title: "Total Products",
+      value: stats.totalProducts,
+      icon: Package,
+      color: "bg-purple-50 text-purple-600",
+      description: "Available products",
+    },
+    {
+      title: "Total Orders",
+      value: stats.totalOrders,
+      icon: ShoppingBag,
+      color: "bg-orange-50 text-orange-600",
+      description: "Customer orders",
+    },
+    {
+      title: "Total Revenue",
+      value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
+      icon: TrendingUp,
+      color: "bg-green-50 text-green-700",
+      description: "Total sales revenue",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#f6f8f5]">
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#123d2b] text-white transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <Leaf size={30} className="text-[#b8e4a5]" />
+            <span className="text-2xl font-bold tracking-tight">
+              GreenBasket
+            </span>
+          </Link>
+
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden"
+            aria-label="Close sidebar"
+          >
+            <X size={24} />
+          </button>
+        </div>
+
+        <div className="px-6 py-7">
+          <p className="text-xs font-semibold uppercase tracking-[2px] text-green-200">
+            Administration
+          </p>
+          <h2 className="mt-2 text-lg font-semibold">Admin Panel</h2>
+          <p className="mt-1 text-sm text-green-100/70">
+            Manage your marketplace
+          </p>
+        </div>
+
+        <nav className="flex-1 space-y-2 px-4">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+            const active = item.href === "/dashboard/admin";
+
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
+                  active
+                    ? "bg-[#b8e4a5] text-[#123d2b]"
+                    : "text-green-50 hover:bg-white/10"
+                }`}
+              >
+                <Icon size={19} />
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-white/10 p-4">
+          <Link
+            href="/"
+            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-green-50 hover:bg-white/10"
+          >
+            <LogOut size={19} />
+            Back to Website
+          </Link>
+        </div>
+      </aside>
+
+      <main className="min-h-screen lg:pl-72">
+        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="rounded-lg p-2 text-gray-700 hover:bg-gray-100 lg:hidden"
+              aria-label="Open sidebar"
+            >
+              <Menu size={24} />
+            </button>
+
+            <div>
+              <p className="text-sm text-gray-500">GreenBasket / Admin</p>
+              <h1 className="text-lg font-bold text-gray-900 sm:text-xl">
+                Dashboard Overview
+              </h1>
+            </div>
+          </div>
+
+          <div className="hidden items-center gap-3 sm:flex">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e8f3e5] font-bold text-[#174c35]">
+              A
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-gray-900">
+                GreenBasket Admin
+              </p>
+              <p className="text-xs text-gray-500">Administrator</p>
+            </div>
+          </div>
+        </header>
+
+        <div className="p-5 sm:p-8">
+          <section className="mb-8 rounded-2xl bg-gradient-to-r from-[#174c35] to-[#26754a] p-6 text-white shadow-sm sm:p-8">
+            <p className="text-sm font-medium text-green-100">
+              Welcome back, Administrator!
+            </p>
+            <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+              Manage GreenBasket
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-green-50/80">
+              Monitor your marketplace, manage products and users, and keep
+              track of customer orders from one place.
+            </p>
+          </section>
+
+          <div className="mb-6 flex items-center justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">
+                Platform Statistics
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Overview of your marketplace performance
+              </p>
+            </div>
+            {loading && (
+              <span className="text-xs text-gray-500">Loading...</span>
+            )}
+          </div>
+
+          <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {statCards.map((card) => {
+              const Icon = card.icon;
+
+              return (
+                <div
+                  key={card.title}
+                  className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                >
+                  <div className="flex items-center justify-between">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-xl ${card.color}`}
+                    >
+                      <Icon size={23} />
+                    </div>
+                    <ArrowUpRight size={19} className="text-gray-300" />
+                  </div>
+
+                  <p className="mt-5 text-sm font-medium text-gray-500">
+                    {card.title}
+                  </p>
+                  <h3 className="mt-1 text-2xl font-bold text-gray-900">
+                    {loading ? "..." : card.value}
+                  </h3>
+                  <p className="mt-2 text-xs text-gray-400">
+                    {card.description}
+                  </p>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <h3 className="text-lg font-bold text-gray-900">
+                Quick Management
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Frequently used admin sections
+              </p>
+
+              <div className="mt-5 space-y-3">
+                {navigation.slice(1).map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className="flex items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="rounded-lg bg-green-50 p-2 text-[#174c35]">
+                          <Icon size={20} />
+                        </div>
+                        <span className="text-sm font-semibold text-gray-700">
+                          {item.name}
+                        </span>
+                      </div>
+                      <ArrowUpRight size={18} className="text-gray-400" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <h3 className="text-lg font-bold text-gray-900">
+                Platform Status
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Important marketplace indicators
+              </p>
+
+              <div className="mt-6 space-y-5">
+                <div className="flex items-center gap-3">
+                  <CheckCircle className="text-green-600" size={21} />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Admin authentication
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Admin login successful
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Package className="text-blue-600" size={21} />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Product management
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Management section ready for integration
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Clock className="text-orange-500" size={21} />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Order monitoring
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Order management section pending
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Truck className="text-purple-600" size={21} />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Marketplace operations
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Store manager operations
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <AlertCircle className="text-amber-500" size={21} />
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      Analytics integration
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Live statistics API integration pending
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <footer className="mt-8 pb-4 text-center text-xs text-gray-400">
+            © {new Date().getFullYear()} GreenBasket Admin Panel. All rights
+            reserved.
+          </footer>
+        </div>
+      </main>
+    </div>
+  );
+}
