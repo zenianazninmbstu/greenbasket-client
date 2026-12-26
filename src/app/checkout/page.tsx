@@ -20,7 +20,9 @@ import {
 import { toast } from "sonner";
 import { getCartStorageKey } from "@/lib/cart";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
 
 type CartItem = {
   id: string;
@@ -85,7 +87,7 @@ export default function CheckoutPage() {
     }));
   };
 
- const handlePlaceOrder = async (
+const handlePlaceOrder = async (
   event: React.FormEvent<HTMLFormElement>
 ) => {
   event.preventDefault();
@@ -95,7 +97,9 @@ export default function CheckoutPage() {
     return;
   }
 
-  if (!localStorage.getItem("greenbasket-token")) {
+  const token = localStorage.getItem("greenbasket-token");
+
+  if (!token) {
     toast.error("Please login before placing an order.");
     router.push("/login");
     return;
@@ -123,16 +127,50 @@ export default function CheckoutPage() {
     return;
   }
 
-  if (paymentMethod !== "cod") {
-    toast.error("Online payment is not available yet. Please choose COD.");
-    return;
-  }
-
   try {
     setIsLoading(true);
 
-    const token = localStorage.getItem("greenbasket-token");
+    const orderPayload = {
+      items: cart.map((item) => ({
+        product: item.id,
+        quantity: item.quantity,
+      })),
+      deliveryAddress: formData.address.trim(),
+      phone: formData.phone.trim(),
+      city: formData.city.trim(),
+      postalCode: formData.postalCode.trim(),
+      notes: formData.notes.trim(),
+    };
 
+    // Stripe online payment
+    if (paymentMethod === "online") {
+      const response = await fetch(
+        `${API_URL}/payments/create-checkout-session`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(orderPayload),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success || !data.url) {
+        throw new Error(
+          data.message || "Unable to start online payment."
+        );
+      }
+
+      toast.success("Redirecting to secure payment...");
+
+      window.location.href = data.url;
+      return;
+    }
+
+    // Cash on Delivery
     const response = await fetch(`${API_URL}/orders`, {
       method: "POST",
       headers: {
@@ -140,15 +178,7 @@ export default function CheckoutPage() {
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({
-        items: cart.map((item) => ({
-          product: item.id,
-          quantity: item.quantity,
-        })),
-        deliveryAddress: formData.address.trim(),
-        phone: formData.phone.trim(),
-        city: formData.city.trim(),
-        postalCode: formData.postalCode.trim(),
-        notes: formData.notes.trim(),
+        ...orderPayload,
         paymentMethod: "cash_on_delivery",
       }),
     });
@@ -159,10 +189,10 @@ export default function CheckoutPage() {
       throw new Error(data.message || "Failed to place order.");
     }
 
-   localStorage.removeItem(getCartStorageKey());
-   window.dispatchEvent(new Event("greenbasket-update"));
+    localStorage.removeItem(getCartStorageKey());
+    window.dispatchEvent(new Event("greenbasket-update"));
 
-   setCart([]);
+    setCart([]);
 
     toast.success("Your order has been placed successfully!");
 
