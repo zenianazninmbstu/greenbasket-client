@@ -18,6 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getCartStorageKey } from "@/lib/cart";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -50,19 +51,20 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
-    const savedCart = localStorage.getItem("greenbasket-cart");
+  const cartKey = getCartStorageKey();
+  const savedCart = localStorage.getItem(cartKey);
 
-    if (savedCart) {
-      try {
-        const parsedCart = JSON.parse(savedCart);
-        if (Array.isArray(parsedCart)) {
-          setCart(parsedCart);
-        }
-      } catch {
-        toast.error("Unable to load your cart.");
+  if (savedCart) {
+    try {
+      const parsedCart = JSON.parse(savedCart);
+      if (Array.isArray(parsedCart)) {
+        setCart(parsedCart);
       }
+    } catch {
+      toast.error("Unable to load your cart.");
     }
-  }, []);
+  }
+}, []);
 
   const subtotal = cart.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -157,10 +159,10 @@ export default function CheckoutPage() {
       throw new Error(data.message || "Failed to place order.");
     }
 
-    localStorage.removeItem("greenbasket-cart");
-    window.dispatchEvent(new Event("greenbasket-update"));
+   localStorage.removeItem(getCartStorageKey());
+   window.dispatchEvent(new Event("greenbasket-update"));
 
-    setCart([]);
+   setCart([]);
 
     toast.success("Your order has been placed successfully!");
 

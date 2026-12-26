@@ -13,6 +13,7 @@ import {
   Package,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getCartStorageKey } from "@/lib/cart";
 
 const API_URL = "http://localhost:5000/api";
 
@@ -123,7 +124,8 @@ export default function ShopPage() {
     }
 
     try {
-      const savedCart = localStorage.getItem("greenbasket-cart");
+      const cartKey = getCartStorageKey();
+const savedCart = localStorage.getItem(cartKey);
       const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
 
       const existingItem = cart.find((item) => item.id === product._id);
@@ -148,7 +150,7 @@ export default function ShopPage() {
         });
       }
 
-      localStorage.setItem("greenbasket-cart", JSON.stringify(cart));
+     localStorage.setItem(cartKey, JSON.stringify(cart));
       window.dispatchEvent(new Event("greenbasket-update"));
 
       toast.success(`${product.name} added to cart!`);

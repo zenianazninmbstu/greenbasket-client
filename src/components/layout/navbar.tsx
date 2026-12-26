@@ -16,6 +16,7 @@ import {
   Settings,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getCartStorageKey } from "@/lib/cart";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -53,7 +54,7 @@ export default function Navbar() {
         setUser(null);
       }
 
-      const savedCart = localStorage.getItem("greenbasket-cart");
+    const savedCart = localStorage.getItem(getCartStorageKey());
 
       if (savedCart) {
         try {
@@ -86,18 +87,20 @@ export default function Navbar() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("greenbasket-token");
-    localStorage.removeItem("greenbasket-user");
+  localStorage.removeItem("greenbasket-token");
+  localStorage.removeItem("greenbasket-user");
 
-    setUser(null);
-    setIsProfileOpen(false);
-    setIsMenuOpen(false);
+  setUser(null);
+  setCartCount(0);
+  setIsProfileOpen(false);
+  setIsMenuOpen(false);
 
-    toast.success("Logged out successfully!");
-    router.push("/login");
-    router.refresh();
-  };
+  window.dispatchEvent(new Event("greenbasket-update"));
 
+  toast.success("Logged out successfully!");
+  router.push("/login");
+  router.refresh();
+};
   const getDashboardLink = () => {
     switch (user?.role) {
       case "admin":

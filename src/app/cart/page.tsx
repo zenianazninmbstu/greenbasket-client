@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { getCartStorageKey } from "@/lib/cart";
 
 type CartItem = {
   id: string;
@@ -26,25 +28,34 @@ type CartItem = {
   quantity: number;
 };
 
-const CART_KEY = "greenbasket-cart";
-
 export default function CartPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
+    const cartKey = getCartStorageKey();
+
     try {
-      const savedCart = localStorage.getItem(CART_KEY);
+      const savedCart = localStorage.getItem(cartKey);
 
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
 
         if (Array.isArray(parsedCart)) {
-          setCartItems(parsedCart);
+          const normalizedCart = parsedCart.map((item, index) => ({
+            ...item,
+            id: String(
+              item.id ?? item.productId ?? item._id ?? `legacy-${index}`
+            ),
+          }));
+
+          requestAnimationFrame(() => {
+            setCartItems(normalizedCart);
+          });
         }
       }
     } catch {
-      localStorage.removeItem(CART_KEY);
+      localStorage.removeItem(cartKey);
     } finally {
       setIsLoaded(true);
     }
@@ -52,7 +63,8 @@ export default function CartPage() {
 
   useEffect(() => {
     if (isLoaded) {
-      localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+      const cartKey = getCartStorageKey();
+      localStorage.setItem(cartKey, JSON.stringify(cartItems));
     }
   }, [cartItems, isLoaded]);
 
@@ -163,7 +175,7 @@ export default function CartPage() {
 
               {cartItems.map((item) => (
                 <article
-                  key={item.id}
+                  key={`${item.id}-${item.name}`}
                   className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:p-5"
                 >
                   <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:h-28 sm:w-28">
@@ -263,12 +275,12 @@ export default function CartPage() {
               </div>
 
               <Link
-  href="/checkout"
-  className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#174C3C] text-sm font-semibold text-white transition hover:bg-[#10392D]"
->
-  Proceed to Checkout
-  <ArrowLeft size={17} className="rotate-180" />
-</Link>
+                href="/checkout"
+                className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#174C3C] text-sm font-semibold text-white transition hover:bg-[#10392D]"
+              >
+                Proceed to Checkout
+                <ArrowLeft size={17} className="rotate-180" />
+              </Link>
 
               <div className="mt-6 space-y-4 border-t border-gray-100 pt-5">
                 <div className="flex items-center gap-3 text-xs text-gray-500">

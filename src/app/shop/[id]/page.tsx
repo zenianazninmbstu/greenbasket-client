@@ -2,6 +2,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { getCartStorageKey } from "@/lib/cart";
 
 import Link from "next/link";
 import {
@@ -94,7 +95,8 @@ export default function ProductDetailsPage({
     }
 
     try {
-      const savedCart = localStorage.getItem("greenbasket-cart");
+      const cartKey = getCartStorageKey();
+      const savedCart = localStorage.getItem(cartKey);
       const cart: CartItem[] = savedCart ? JSON.parse(savedCart) : [];
 
       const existingItem = cart.find(
@@ -123,7 +125,7 @@ export default function ProductDetailsPage({
         });
       }
 
-      localStorage.setItem("greenbasket-cart", JSON.stringify(cart));
+      localStorage.setItem(cartKey, JSON.stringify(cart));
       window.dispatchEvent(new Event("greenbasket-update"));
 
       toast.success(`${product.name} added to cart!`);

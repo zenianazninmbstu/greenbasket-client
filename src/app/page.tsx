@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { toast } from "sonner";
 import { useState } from "react";
+import { getCartStorageKey } from "@/lib/cart";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -136,6 +138,42 @@ const benefits = [
 
 export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
+ const handleAddToCart = (product: (typeof products)[number]) => {
+  const cartKey = getCartStorageKey();
+  const savedCart = localStorage.getItem(cartKey);
+  let cart = [];
+
+  try {
+    cart = savedCart ? JSON.parse(savedCart) : [];
+  } catch {
+    cart = [];
+  }
+
+  const existingItem = cart.find(
+    (item: { productId?: string | number; _id?: string; id?: string | number }) =>
+      String(item.productId ?? item._id ?? item.id) === String(product.id)
+  );
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({
+      productId: product.id,
+      _id: String(product.id),
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      quantity: 1,
+      unit: product.unit,
+      stock: 99,
+    });
+  }
+
+  localStorage.setItem(cartKey, JSON.stringify(cart));
+  window.dispatchEvent(new Event("greenbasket-update"));
+
+  toast.success(`${product.name} added to cart!`);
+};
 
   const currentSlide = slides[activeSlide];
 
@@ -369,13 +407,14 @@ export default function Home() {
                       </p>
                     </div>
 
-                    <Link
-                      href="/login"
-                      className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition hover:bg-green-800 sm:text-sm"
-                    >
-                      <ShoppingCart size={15} />
-                      Add
-                    </Link>
+                 <button
+  type="button"
+  onClick={() => handleAddToCart(product)}
+  className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition hover:bg-green-800 sm:text-sm"
+>
+  <ShoppingCart size={15} />
+  Add
+</button>
                   </div>
                 </div>
               </motion.article>
