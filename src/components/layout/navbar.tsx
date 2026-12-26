@@ -21,6 +21,7 @@ import { getCartStorageKey } from "@/lib/cart";
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
+  { label: "AI Assistant", href: "/ai-assistant" },
 ];
 
 interface NavbarUser {
