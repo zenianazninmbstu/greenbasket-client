@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   CheckCircle2,
   XCircle,
@@ -24,7 +25,7 @@ type PaymentResult = {
   message?: string;
 };
 
-export default function CheckoutSuccessPage() {
+function CheckoutSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
@@ -173,5 +174,21 @@ export default function CheckoutSuccessPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function CheckoutSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-[75vh] items-center justify-center">
+          <p className="text-lg font-semibold text-green-700">
+            Loading payment details...
+          </p>
+        </main>
+      }
+    >
+      <CheckoutSuccessContent />
+    </Suspense>
   );
 }
