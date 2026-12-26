@@ -14,6 +14,10 @@ import {
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
+
 
 
 
@@ -38,7 +42,7 @@ const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
   setIsLoading(true);
 
   try {
-    const response = await fetch("http://localhost:5000/api/auth/login", {
+    const response = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
