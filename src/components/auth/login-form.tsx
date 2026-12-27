@@ -13,72 +13,98 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { GoogleLogin } from "@react-oauth/google";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://greenbasket-server-henna.vercel.app/api";
 
-
-
-
 export default function LoginForm() {
-
   const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
+  const handleSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
 
-const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-  event.preventDefault();
-
-  if (!email.trim() || !password.trim()) {
-    toast.error("Please enter your email and password.");
-    return;
-  }
-
-  setIsLoading(true);
-
-  try {
-    const response = await fetch(`${API_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Login failed");
+    if (!email.trim() || !password.trim()) {
+      toast.error("Please enter your email and password.");
+      return;
     }
 
-    localStorage.setItem("greenbasket-token", data.token);
-    localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
+    setIsLoading(true);
 
-    toast.success("Login successful!");
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
-    router.push("/");
-    router.refresh();
-  } catch (error) {
-    toast.error(
-      error instanceof Error ? error.message : "Something went wrong"
-    );
-  } finally {
-    setIsLoading(false);
-  }
-};
+      const data = await response.json();
 
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
 
-  const handleGoogleLogin = () => {
+      localStorage.setItem("greenbasket-token", data.token);
+      localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
+
+      toast.success("Login successful!");
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong"
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credential: string) => {
     setIsGoogleLoading(true);
 
-    toast.info("Google authentication will be connected during backend integration.");
+    try {
+      const response = await fetch(`${API_URL}/auth/google`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ credential }),
+      });
 
-    setIsGoogleLoading(false);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Google login failed");
+      }
+
+      localStorage.setItem("greenbasket-token", data.token);
+      localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
+
+      toast.success("Google login successful!");
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Google authentication failed"
+      );
+    } finally {
+      setIsGoogleLoading(false);
+    }
   };
 
   return (
@@ -258,41 +284,33 @@ const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
               <div className="h-px flex-1 bg-gray-200" />
             </div>
 
-            
-{/* Google Login */}
-<button
-  type="button"
-  onClick={handleGoogleLogin}
-  disabled={isGoogleLoading || isLoading}
-  className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 transition hover:border-green-600 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-60"
->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 48 48"
-    className="h-5 w-5 shrink-0"
-    aria-hidden="true"
-  >
-    <path
-      fill="#EA4335"
-      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
-    />
-    <path
-      fill="#4285F4"
-      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.99 46.98 31.82 46.98 24.55Z"
-    />
-    <path
-      fill="#FBBC05"
-      d="M10.54 28.59A14.4 14.4 0 0 1 9.77 24c0-1.59.28-3.13.77-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.98-6.19Z"
-    />
-    <path
-      fill="#34A853"
-      d="M24 48c6.47 0 11.9-2.13 15.87-5.8l-7.73-6c-2.14 1.44-4.89 2.3-8.14 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
-    />
-  </svg>
+            {/* Real Google Login */}
+            <div className="flex justify-center">
+              {isGoogleLoading ? (
+                <p className="text-sm font-medium text-green-700">
+                  Please wait...
+                </p>
+              ) : (
+                <GoogleLogin
+                  onSuccess={(credentialResponse) => {
+                    if (!credentialResponse.credential) {
+                      toast.error("Google credential was not received.");
+                      return;
+                    }
 
-  {isGoogleLoading ? "Please wait..." : "Continue with Google"}
-</button>
-
+                    handleGoogleSuccess(credentialResponse.credential);
+                  }}
+                  onError={() => {
+                    toast.error("Google sign-in failed. Please try again.");
+                  }}
+                  text="continue_with"
+                  theme="outline"
+                  shape="rectangular"
+                  size="large"
+                  width="320"
+                />
+              )}
+            </div>
 
             {/* Register Link */}
             <p className="mt-8 text-center text-sm text-gray-500">
