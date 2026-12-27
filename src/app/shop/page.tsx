@@ -58,6 +58,12 @@ export default function ShopPage() {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sort, setSort] = useState("featured");
+  const [minPrice, setMinPrice] = useState("");
+const [maxPrice, setMaxPrice] = useState("");
+const [inStockOnly, setInStockOnly] = useState(false);
+const [currentPage, setCurrentPage] = useState(1);
+
+const itemsPerPage = 8;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -94,30 +100,65 @@ export default function ShopPage() {
     fetchProducts();
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    let result = products.filter((product) => {
-      const searchTerm = search.toLowerCase();
 
-      const matchesSearch =
-        product.name.toLowerCase().includes(searchTerm) ||
-        product.category.toLowerCase().includes(searchTerm) ||
-        product.description?.toLowerCase().includes(searchTerm);
+const filteredProducts = useMemo(() => {
+  let result = products.filter((product) => {
+    const searchTerm = search.toLowerCase();
 
-      const matchesCategory =
-        activeCategory === "All" ||
-        product.category === activeCategory;
+    const matchesSearch =
+      product.name.toLowerCase().includes(searchTerm) ||
+      product.category.toLowerCase().includes(searchTerm) ||
+      product.description?.toLowerCase().includes(searchTerm);
 
-      return matchesSearch && matchesCategory;
-    });
+    const matchesCategory =
+      activeCategory === "All" ||
+      product.category === activeCategory;
 
-    if (sort === "low") {
-      result = [...result].sort((a, b) => a.price - b.price);
-    } else if (sort === "high") {
-      result = [...result].sort((a, b) => b.price - a.price);
-    }
+    const matchesMinPrice =
+      minPrice === "" || product.price >= Number(minPrice);
 
-    return result;
-  }, [products, search, activeCategory, sort]);
+    const matchesMaxPrice =
+      maxPrice === "" || product.price <= Number(maxPrice);
+
+    const matchesStock = !inStockOnly || product.stock > 0;
+
+    return (
+      matchesSearch &&
+      matchesCategory &&
+      matchesMinPrice &&
+      matchesMaxPrice &&
+      matchesStock
+    );
+  });
+
+  if (sort === "low") {
+    result = [...result].sort((a, b) => a.price - b.price);
+  } else if (sort === "high") {
+    result = [...result].sort((a, b) => b.price - a.price);
+  }
+
+  return result;
+}, [
+  products,
+  search,
+  activeCategory,
+  sort,
+  minPrice,
+  maxPrice,
+  inStockOnly,
+]);
+
+const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+
+const paginatedProducts = filteredProducts.slice(
+  (currentPage - 1) * itemsPerPage,
+  currentPage * itemsPerPage
+);
+
+useEffect(() => {
+  setCurrentPage(1);
+}, [search, activeCategory, sort, minPrice, maxPrice, inStockOnly]);
+
 
   const handleAddToCart = (product: Product) => {
     if (product.stock <= 0) {
@@ -244,6 +285,42 @@ const savedCart = localStorage.getItem(cartKey);
           </div>
         </div>
 
+
+<div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4">
+  <span className="text-sm font-semibold text-gray-700">
+    Price Range:
+  </span>
+
+  <input
+    type="number"
+    min="0"
+    placeholder="Min Price"
+    value={minPrice}
+    onChange={(e) => setMinPrice(e.target.value)}
+    className="h-10 w-28 rounded-lg border border-gray-200 px-3 text-sm"
+  />
+
+  <input
+    type="number"
+    min="0"
+    placeholder="Max Price"
+    value={maxPrice}
+    onChange={(e) => setMaxPrice(e.target.value)}
+    className="h-10 w-28 rounded-lg border border-gray-200 px-3 text-sm"
+  />
+
+  <label className="flex items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={inStockOnly}
+      onChange={(e) => setInStockOnly(e.target.checked)}
+      className="h-4 w-4 accent-green-700"
+    />
+    In Stock Only
+  </label>
+</div>
+
+
         <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
           {categories.map((category) => (
             <button
@@ -295,7 +372,7 @@ const savedCart = localStorage.getItem(cartKey);
           </div>
         ) : filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts.map((product, index) => {
+            {paginatedProducts.map((product, index) => {
               const oldPrice = product.originalPrice || 0;
               const discount =
                 oldPrice > product.price
@@ -404,15 +481,59 @@ const savedCart = localStorage.getItem(cartKey);
             </p>
             <button
               onClick={() => {
-                setSearch("");
-                setActiveCategory("All");
-              }}
+  setSearch("");
+  setActiveCategory("All");
+  setSort("featured");
+  setMinPrice("");
+  setMaxPrice("");
+  setInStockOnly(false);
+  setCurrentPage(1);
+}}
               className="mt-5 rounded-lg bg-[#174C3C] px-5 py-2.5 text-sm font-semibold text-white"
             >
               Clear Filters
             </button>
           </div>
         )}
+
+{!loading && !error && totalPages > 1 && (
+  <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+    <button
+      onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+      disabled={currentPage === 1}
+      className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
+    >
+      Previous
+    </button>
+
+    {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+      (page) => (
+        <button
+          key={page}
+          onClick={() => setCurrentPage(page)}
+          className={`h-10 min-w-10 rounded-lg px-3 text-sm font-semibold ${
+            currentPage === page
+              ? "bg-[#174C3C] text-white"
+              : "border bg-white text-gray-700"
+          }`}
+        >
+          {page}
+        </button>
+      )
+    )}
+
+    <button
+      onClick={() =>
+        setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+      }
+      disabled={currentPage === totalPages}
+      className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40"
+    >
+      Next
+    </button>
+  </div>
+)}
+
       </section>
     </main>
   );
