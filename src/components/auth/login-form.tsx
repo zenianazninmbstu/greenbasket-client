@@ -97,14 +97,14 @@ export default function LoginForm() {
 const userRole = data.user.role;
 
 if (userRole === "admin") {
-  router.push("/dashboard/admin");
+  window.location.href = "/dashboard/admin";
 } else if (userRole === "store_manager") {
-  router.push("/dashboard/manager");
+  window.location.href = "/dashboard/manager";
 } else {
-  router.push("/dashboard/customer");
+  window.location.href = "/dashboard/customer";
 }
 
-router.refresh();
+
     } catch (error) {
       toast.error(
         error instanceof Error
