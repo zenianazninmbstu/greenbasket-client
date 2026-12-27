@@ -80,10 +80,11 @@ export default function ManagerDashboard() {
       setStatsLoading(true);
 
       const response = await fetch(`${API_URL}/manager/stats`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+  cache: "no-store",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       const data = await response.json();
 
@@ -112,11 +113,12 @@ export default function ManagerDashboard() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/orders`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const response = await fetch(`${API_URL}/orders`, {
+  cache: "no-store",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
 
       const data = await response.json();
 
