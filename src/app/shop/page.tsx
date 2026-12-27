@@ -15,7 +15,9 @@ import {
 import { toast } from "sonner";
 import { getCartStorageKey } from "@/lib/cart";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
 
 const categories = [
   "All",

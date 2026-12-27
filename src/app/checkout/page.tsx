@@ -40,6 +40,7 @@ export default function CheckoutPage() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isCartLoading, setIsCartLoading] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("cod");
 
   const [formData, setFormData] = useState({
@@ -52,19 +53,22 @@ export default function CheckoutPage() {
     notes: "",
   });
 
-  useEffect(() => {
+useEffect(() => {
   const cartKey = getCartStorageKey();
   const savedCart = localStorage.getItem(cartKey);
 
-  if (savedCart) {
-    try {
+  try {
+    if (savedCart) {
       const parsedCart = JSON.parse(savedCart);
+
       if (Array.isArray(parsedCart)) {
         setCart(parsedCart);
       }
-    } catch {
-      toast.error("Unable to load your cart.");
     }
+  } catch {
+    toast.error("Unable to load your cart.");
+  } finally {
+    setIsCartLoading(false);
   }
 }, []);
 
@@ -91,6 +95,14 @@ const handlePlaceOrder = async (
   event: React.FormEvent<HTMLFormElement>
 ) => {
   event.preventDefault();
+
+  if (isCartLoading) {
+  return (
+    <main className="flex min-h-[65vh] items-center justify-center">
+      <Loader2 className="h-10 w-10 animate-spin text-green-700" />
+    </main>
+  );
+}
 
   if (cart.length === 0) {
     toast.error("Your cart is empty.");

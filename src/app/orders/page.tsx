@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Package, ShoppingBag, Clock, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
 
 interface OrderItem {
   _id?: string;
