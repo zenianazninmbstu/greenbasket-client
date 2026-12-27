@@ -58,10 +58,17 @@ export default function LoginForm() {
       localStorage.setItem("greenbasket-token", data.token);
       localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
 
-      toast.success("Login successful!");
+     toast.success("Login successful!");
 
-      router.push("/");
-      router.refresh();
+const userRole = data.user.role;
+
+if (userRole === "admin") {
+  window.location.href = "/dashboard/admin";
+} else if (userRole === "store_manager") {
+  window.location.href = "/dashboard/manager";
+} else {
+  window.location.href = "/dashboard/customer";
+}
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
