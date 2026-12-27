@@ -92,10 +92,19 @@ export default function LoginForm() {
       localStorage.setItem("greenbasket-token", data.token);
       localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
 
-      toast.success("Google login successful!");
+     toast.success("Google login successful!");
 
-      router.push("/");
-      router.refresh();
+const userRole = data.user.role;
+
+if (userRole === "admin") {
+  router.push("/dashboard/admin");
+} else if (userRole === "store_manager") {
+  router.push("/dashboard/manager");
+} else {
+  router.push("/dashboard/customer");
+}
+
+router.refresh();
     } catch (error) {
       toast.error(
         error instanceof Error
