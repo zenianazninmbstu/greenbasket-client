@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🥬 GreenBasket — Smart Grocery Marketplace
 
-## Getting Started
+A modern, responsive grocery marketplace that connects customers with grocery stores. Customers can discover products, manage their carts, place orders, and pay online or with Cash on Delivery. Store Managers manage their products, inventory, and orders, while Admins monitor platform activity.
 
-First, run the development server:
+## 🌐 Live Project
+
+- **Live Website:** https://greenbasket-client-omega.vercel.app
+- **Backend API:** https://greenbasket-server-henna.vercel.app
+- **Client Repository:** https://github.com/zenianazninmbstu/greenbasket-client
+- **Server Repository:** https://github.com/zenianazninmbstu/greenbasket-server
+
+## ✨ Key Features
+
+### Customer
+- Register and sign in with role-based access.
+- Browse grocery products and view product details.
+- Search, filter, sort, and paginate products.
+- Add products to the cart and update quantities.
+- Checkout with delivery information.
+- Choose Cash on Delivery or Stripe online payment.
+- View order history and cancel eligible orders.
+- Manage profile information.
+- Ask grocery-related questions using the GreenBasket AI Assistant.
+
+### Store Manager
+- View store-specific dashboard statistics.
+- Add products and upload product images.
+- Edit and delete products belonging to the assigned store.
+- Monitor inventory, including low-stock and out-of-stock products.
+- View and manage store orders.
+
+### Admin
+- View platform statistics and revenue.
+- Manage Store Manager accounts.
+- View and filter payment transactions.
+- Monitor customers, stores, products, and orders.
+
+### User Experience
+- Responsive layouts for desktop, tablet, and mobile.
+- Loading screens, skeleton loaders, and submission indicators.
+- Custom 404 and application error pages.
+- Helpful empty states and API error messages.
+- Animated interactions and toast notifications.
+
+## 🧰 Technology Stack
+
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **UI:** React, Tailwind CSS, ShadCN UI
+- **Icons:** Lucide React
+- **Animation:** Framer Motion
+- **Forms & Validation:** React Hook Form, Zod
+- **Charts:** Recharts
+- **Notifications:** Sonner
+
+## 🚀 Run Locally
+
+### 1. Clone the repository
+
+
+git clone https://github.com/zenianazninmbstu/greenbasket-client.git
+cd greenbasket-client
+
+
+### 2. Install dependencies
+
+
+npm install
+
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+
+
+Use the deployed API URL when connecting to the production backend:
+
+
+NEXT_PUBLIC_API_URL=https://greenbasket-server-henna.vercel.app/api
+
+
+Add any additional public configuration required by the authentication setup. Never place private API keys, database credentials, Stripe secret keys, or Gemini API keys in client-side environment variables.
+
+### 4. Start the development server
+
+
+npm run dev
+
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 5. Create a production build
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 📁 Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+greenbasket-client/
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── ai-assistant/
+│   │   ├── dashboard/
+│   │   ├── shop/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   └── ...
+│   ├── components/
+│   └── lib/
+├── .env.local
+├── package.json
+└── README.md
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+## 🔐 Security Notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Configure environment variables in your deployment platform.
+- Keep private keys and tokens on the server only.
+- Do not commit `.env.local` or other secret files.
+- The backend is responsible for authentication, authorization, payment verification, and protected data operations.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🔗 Related Project
 
-## Deploy on Vercel
+The GreenBasket backend is maintained in the [greenbasket-server](https://github.com/zenianazninmbstu/greenbasket-server) repository.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**GreenBasket — Fresh groceries, convenient shopping.**
