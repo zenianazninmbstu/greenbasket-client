@@ -14,6 +14,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   Settings,
+   Heart,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getCartStorageKey } from "@/lib/cart";
@@ -176,8 +177,19 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-4 md:flex">
-          {cartLink}
+       <div className="hidden items-center gap-4 md:flex">
+  {user?.role === "customer" && (
+    <Link
+      href="/wishlist"
+      aria-label="My Wishlist"
+      title="My Wishlist"
+      className="rounded-full p-2 text-gray-700 transition-colors hover:bg-red-50 hover:text-red-500"
+    >
+      <Heart size={22} />
+    </Link>
+  )}
+
+  {cartLink}
 
           {user ? (
             <div className="relative">
@@ -284,7 +296,19 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-3 md:hidden">
-          {cartLink}
+  {user?.role === "customer" && (
+    <Link
+      href="/wishlist"
+      aria-label="My Wishlist"
+      title="My Wishlist"
+      onClick={() => setIsMenuOpen(false)}
+      className="rounded-full p-2 text-gray-700 transition-colors hover:bg-red-50 hover:text-red-500"
+    >
+      <Heart size={22} />
+    </Link>
+  )}
+
+  {cartLink}
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}

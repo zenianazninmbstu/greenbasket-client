@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Leaf,
   Package,
+  Heart,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getCartStorageKey } from "@/lib/cart";
@@ -55,6 +56,7 @@ type CartItem = {
 
 export default function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [sort, setSort] = useState("featured");
@@ -99,6 +101,39 @@ const itemsPerPage = 8;
 
     fetchProducts();
   }, []);
+
+  useEffect(() => {
+  const fetchWishlist = async () => {
+    const token = localStorage.getItem("greenbasket-token");
+    const savedUser = localStorage.getItem("greenbasket-user");
+
+    if (!token || !savedUser) return;
+
+    try {
+      const user = JSON.parse(savedUser);
+
+      if (user.role !== "customer") return;
+
+      const response = await fetch(`${API_URL}/wishlist`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setWishlistIds(
+          (data.products || []).map((product: Product) => product._id)
+        );
+      }
+    } catch (error) {
+      console.error("Wishlist fetch error:", error);
+    }
+  };
+
+  fetchWishlist();
+}, []);
 
 
 const filteredProducts = useMemo(() => {
@@ -158,6 +193,57 @@ const paginatedProducts = filteredProducts.slice(
 useEffect(() => {
   setCurrentPage(1);
 }, [search, activeCategory, sort, minPrice, maxPrice, inStockOnly]);
+
+const handleWishlist = async (product: Product) => {
+  const token = localStorage.getItem("greenbasket-token");
+  const savedUser = localStorage.getItem("greenbasket-user");
+
+  if (!token || !savedUser) {
+    toast.error("Please login to use wishlist.");
+    return;
+  }
+
+  try {
+    const user = JSON.parse(savedUser);
+
+    if (user.role !== "customer") {
+      toast.error("Wishlist is available for customers only.");
+      return;
+    }
+
+    const isSaved = wishlistIds.includes(product._id);
+
+    const response = await fetch(
+      `${API_URL}/wishlist/${product._id}`,
+      {
+        method: isSaved ? "DELETE" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Wishlist update failed.");
+    }
+
+    setWishlistIds(
+      (data.products || []).map((item: Product) => item._id)
+    );
+
+    toast.success(
+      isSaved ? "Removed from wishlist!" : "Added to wishlist!"
+    );
+  } catch (error) {
+    toast.error(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong."
+    );
+  }
+};
 
 
   const handleAddToCart = (product: Product) => {
@@ -403,6 +489,27 @@ const savedCart = localStorage.getItem(cartKey);
         "https://images.unsplash.com/photo-1590502593747-42a996133562?w=900&q=90";
     }}
   />
+
+  <button
+  type="button"
+  onClick={() => handleWishlist(product)}
+  aria-label={
+    wishlistIds.includes(product._id)
+      ? "Remove from wishlist"
+      : "Add to wishlist"
+  }
+  title="Wishlist"
+  className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110"
+>
+  <Heart
+    size={21}
+    className={
+      wishlistIds.includes(product._id)
+        ? "fill-red-500 text-red-500"
+        : "text-gray-600"
+    }
+  />
+</button>
 
   {discount > 0 && (
     <span className="absolute left-3 top-3 rounded-full bg-[#174C3C] px-3 py-1.5 text-xs font-semibold text-white">
