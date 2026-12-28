@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -43,6 +44,11 @@ export default function CheckoutPage() {
   const [isCartLoading, setIsCartLoading] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState("cod");
 
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -53,24 +59,24 @@ export default function CheckoutPage() {
     notes: "",
   });
 
-useEffect(() => {
-  const cartKey = getCartStorageKey();
-  const savedCart = localStorage.getItem(cartKey);
+  useEffect(() => {
+    const cartKey = getCartStorageKey();
+    const savedCart = localStorage.getItem(cartKey);
 
-  try {
-    if (savedCart) {
-      const parsedCart = JSON.parse(savedCart);
+    try {
+      if (savedCart) {
+        const parsedCart = JSON.parse(savedCart);
 
-      if (Array.isArray(parsedCart)) {
-        setCart(parsedCart);
+        if (Array.isArray(parsedCart)) {
+          setCart(parsedCart);
+        }
       }
+    } catch {
+      toast.error("Unable to load your cart.");
+    } finally {
+      setIsCartLoading(false);
     }
-  } catch {
-    toast.error("Unable to load your cart.");
-  } finally {
-    setIsCartLoading(false);
-  }
-}, []);
+  }, []);
 
   const subtotal = cart.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -78,7 +84,59 @@ useEffect(() => {
   );
 
   const deliveryFee = cart.length > 0 ? 60 : 0;
-  const total = subtotal + deliveryFee;
+  const total = subtotal + deliveryFee - discountAmount;
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) {
+      toast.error("Please enter a coupon code");
+      return;
+    }
+
+    try {
+      setIsApplyingCoupon(true);
+
+      const token = localStorage.getItem("greenbasket-token");
+
+      if (!token) {
+        toast.error("Please login to apply a coupon.");
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/coupons/validate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          code: couponCode.trim().toUpperCase(),
+          subtotal,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid coupon code");
+      }
+
+      setAppliedCoupon(data.code);
+      setDiscountAmount(data.discountAmount);
+      toast.success("Coupon applied successfully!");
+    } catch (error) {
+      setAppliedCoupon("");
+      setDiscountAmount(0);
+
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to apply coupon"
+      );
+    } finally {
+      setIsApplyingCoupon(false);
+    }
+  };
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -91,138 +149,145 @@ useEffect(() => {
     }));
   };
 
-const handlePlaceOrder = async (
-  event: React.FormEvent<HTMLFormElement>
-) => {
-  event.preventDefault();
+  const handlePlaceOrder = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
 
-  if (isCartLoading) {
-  return (
-    <main className="flex min-h-[65vh] items-center justify-center">
-      <Loader2 className="h-10 w-10 animate-spin text-green-700" />
-    </main>
-  );
-}
-
-  if (cart.length === 0) {
-    toast.error("Your cart is empty.");
-    return;
-  }
-
-  const token = localStorage.getItem("greenbasket-token");
-
-  if (!token) {
-    toast.error("Please login before placing an order.");
-    router.push("/login");
-    return;
-  }
-
-  if (
-    !formData.fullName.trim() ||
-    !formData.email.trim() ||
-    !formData.phone.trim() ||
-    !formData.address.trim() ||
-    !formData.city.trim() ||
-    !formData.postalCode.trim()
-  ) {
-    toast.error("Please complete all required fields.");
-    return;
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    toast.error("Please enter a valid email address.");
-    return;
-  }
-
-  if (!/^[0-9+\-\s]{8,15}$/.test(formData.phone)) {
-    toast.error("Please enter a valid phone number.");
-    return;
-  }
-
-  try {
-    setIsLoading(true);
-
-    const orderPayload = {
-      items: cart.map((item) => ({
-        product: item.id,
-        quantity: item.quantity,
-      })),
-      deliveryAddress: formData.address.trim(),
-      phone: formData.phone.trim(),
-      city: formData.city.trim(),
-      postalCode: formData.postalCode.trim(),
-      notes: formData.notes.trim(),
-    };
-
-    // Stripe online payment
-    if (paymentMethod === "online") {
-      const response = await fetch(
-        `${API_URL}/payments/create-checkout-session`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(orderPayload),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success || !data.url) {
-        throw new Error(
-          data.message || "Unable to start online payment."
-        );
-      }
-
-      toast.success("Redirecting to secure payment...");
-
-      window.location.href = data.url;
+    if (isCartLoading) {
       return;
     }
 
-    // Cash on Delivery
-    const response = await fetch(`${API_URL}/orders`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        ...orderPayload,
-        paymentMethod: "cash_on_delivery",
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Failed to place order.");
+    if (cart.length === 0) {
+      toast.error("Your cart is empty.");
+      return;
     }
 
-    localStorage.removeItem(getCartStorageKey());
-    window.dispatchEvent(new Event("greenbasket-update"));
+    const token = localStorage.getItem("greenbasket-token");
 
-    setCart([]);
+    if (!token) {
+      toast.error("Please login before placing an order.");
+      router.push("/login");
+      return;
+    }
 
-    toast.success("Your order has been placed successfully!");
+    if (
+      !formData.fullName.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.address.trim() ||
+      !formData.city.trim() ||
+      !formData.postalCode.trim()
+    ) {
+      toast.error("Please complete all required fields.");
+      return;
+    }
 
-    router.push("/shop");
-  } catch (error) {
-    toast.error(
-      error instanceof Error
-        ? error.message
-        : "Something went wrong. Please try again."
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+
+    if (!/^[0-9+\-\s]{8,15}$/.test(formData.phone)) {
+      toast.error("Please enter a valid phone number.");
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+
+      const orderPayload = {
+        items: cart.map((item) => ({
+          product: item.id,
+          quantity: item.quantity,
+        })),
+        deliveryAddress: formData.address.trim(),
+        phone: formData.phone.trim(),
+        city: formData.city.trim(),
+        postalCode: formData.postalCode.trim(),
+        notes: formData.notes.trim(),
+        couponCode: appliedCoupon || undefined,
+      };
+
+      // Stripe online payment
+      if (paymentMethod === "online") {
+        const response = await fetch(
+          `${API_URL}/payments/create-checkout-session`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(orderPayload),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success || !data.url) {
+          throw new Error(
+            data.message || "Unable to start online payment."
+          );
+        }
+
+        toast.success("Redirecting to secure payment...");
+
+        window.location.href = data.url;
+        return;
+      }
+
+      // Cash on Delivery
+      const response = await fetch(`${API_URL}/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          ...orderPayload,
+          paymentMethod: "cash_on_delivery",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to place order.");
+      }
+
+      localStorage.removeItem(getCartStorageKey());
+      window.dispatchEvent(new Event("greenbasket-update"));
+
+      setCart([]);
+
+      toast.success("Your order has been placed successfully!");
+
+      router.push("/shop");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Cart loading state
+  if (isCartLoading) {
+    return (
+      <main className="flex min-h-[65vh] items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-green-700" />
+      </main>
     );
-  } finally {
-    setIsLoading(false);
   }
-};
 
+  // Empty cart state
   if (cart.length === 0) {
     return (
-      <section className="min-h-[65vh] flex items-center justify-center px-4 py-16">
+      <section className="flex min-h-[65vh] items-center justify-center px-4 py-16">
         <div className="max-w-md text-center">
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-50 text-green-700">
             <ShoppingBag size={36} />
@@ -279,6 +344,7 @@ const handlePlaceOrder = async (
           className="grid grid-cols-1 items-start gap-8 lg:grid-cols-3"
         >
           <div className="space-y-7 lg:col-span-2">
+            {/* Customer Information */}
             <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
@@ -375,6 +441,7 @@ const handlePlaceOrder = async (
               </div>
             </div>
 
+            {/* Delivery Address */}
             <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
@@ -437,7 +504,7 @@ const handlePlaceOrder = async (
                       htmlFor="postalCode"
                       className="mb-2 block text-sm font-semibold text-gray-700"
                     >
-                      Postal Code
+                      Postal Code *
                     </label>
 
                     <input
@@ -473,6 +540,7 @@ const handlePlaceOrder = async (
               </div>
             </div>
 
+            {/* Payment Method */}
             <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
               <div className="mb-6 flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
@@ -502,7 +570,9 @@ const handlePlaceOrder = async (
                     name="paymentMethod"
                     value="cod"
                     checked={paymentMethod === "cod"}
-                    onChange={(event) => setPaymentMethod(event.target.value)}
+                    onChange={(event) =>
+                      setPaymentMethod(event.target.value)
+                    }
                     className="h-4 w-4 accent-green-700"
                   />
 
@@ -532,7 +602,9 @@ const handlePlaceOrder = async (
                     name="paymentMethod"
                     value="online"
                     checked={paymentMethod === "online"}
-                    onChange={(event) => setPaymentMethod(event.target.value)}
+                    onChange={(event) =>
+                      setPaymentMethod(event.target.value)
+                    }
                     className="h-4 w-4 accent-green-700"
                   />
 
@@ -553,6 +625,7 @@ const handlePlaceOrder = async (
             </div>
           </div>
 
+          {/* Order Summary */}
           <aside className="lg:sticky lg:top-6">
             <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-lg font-bold text-gray-900">
@@ -594,8 +667,65 @@ const handlePlaceOrder = async (
                 ))}
               </div>
 
+              {/* Coupon Section */}
+              <div className="mt-6 rounded-xl border border-green-100 bg-green-50/50 p-4">
+                <h3 className="mb-2 text-sm font-bold text-gray-900">
+                  Have a Coupon Code?
+                </h3>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponCode}
+                    onChange={(event) => {
+                      setCouponCode(event.target.value.toUpperCase());
+                      setAppliedCoupon("");
+                      setDiscountAmount(0);
+                    }}
+                    placeholder="Enter coupon code"
+                    disabled={!!appliedCoupon}
+                    className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm uppercase outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 disabled:bg-gray-100"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={isApplyingCoupon || !!appliedCoupon}
+                    className="shrink-0 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isApplyingCoupon
+                      ? "Applying..."
+                      : appliedCoupon
+                        ? "Applied"
+                        : "Apply"}
+                  </button>
+                </div>
+
+                {appliedCoupon && (
+                  <div className="mt-3 flex items-center justify-between text-xs font-medium text-green-700">
+                    <span>
+                      ✓ {appliedCoupon} applied successfully
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedCoupon("");
+                        setCouponCode("");
+                        setDiscountAmount(0);
+                        toast.success("Coupon removed");
+                      }}
+                      className="underline hover:text-red-600"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div className="my-6 border-t border-dashed border-gray-200" />
 
+              {/* Price Summary */}
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
@@ -610,6 +740,15 @@ const handlePlaceOrder = async (
                     ৳{deliveryFee}
                   </span>
                 </div>
+
+                {discountAmount > 0 && (
+                  <div className="flex justify-between font-semibold text-green-700">
+                    <span>Coupon Discount</span>
+                    <span>
+                      -৳{discountAmount.toLocaleString("en-BD")}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex justify-between border-t border-gray-100 pt-4 text-base font-bold text-gray-900">
                   <span>Total Amount</span>
@@ -643,8 +782,9 @@ const handlePlaceOrder = async (
                   className="mt-0.5 shrink-0 text-green-700"
                 />
                 <p className="text-xs text-gray-500">
-  Your information is protected. Your order will be securely processed through our backend.
-</p>
+                  Your information is protected. Your order will be securely
+                  processed through our backend.
+                </p>
               </div>
 
               <p className="mt-4 text-center text-xs text-gray-400">
