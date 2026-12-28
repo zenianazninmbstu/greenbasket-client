@@ -621,27 +621,32 @@ export default function ProductDetailsPage({
                   Your Rating
                 </label>
 
-                <div className="mt-2 flex gap-1">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setRating(star)}
-                      aria-label={`Rate ${star} stars`}
-                      className="transition hover:scale-110"
-                    >
-                      <Star
-                        size={29}
-                        className={
-                          star <= rating
-                            ? "text-yellow-500"
-                            : "text-gray-300"
-                        }
-                        fill={star <= rating ? "currentColor" : "none"}
-                      />
-                    </button>
-                  ))}
-                </div>
+                <div className="mt-3 flex items-center gap-3">
+  {[1, 2, 3, 4, 5].map((star) => (
+    <button
+      key={star}
+      type="button"
+      onClick={() => {
+        setRating(star);
+        console.log("Selected Rating:", star);
+      }}
+      aria-label={`Rate ${star} stars`}
+      aria-pressed={rating === star}
+      className="cursor-pointer rounded-md p-1 transition-transform hover:scale-125 focus:outline-none focus:ring-2 focus:ring-green-500"
+    >
+      <Star
+        size={32}
+        strokeWidth={2}
+        fill={star <= rating ? "#EAB308" : "transparent"}
+        color={star <= rating ? "#EAB308" : "#9CA3AF"}
+      />
+    </button>
+  ))}
+
+  <span className="ml-2 text-sm font-bold text-gray-700">
+    {rating}/5
+  </span>
+</div>
 
                 <label
                   htmlFor="review-comment"
