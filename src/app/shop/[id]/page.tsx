@@ -3,7 +3,6 @@
 
 import { use, useEffect, useState } from "react";
 import { getCartStorageKey } from "@/lib/cart";
-
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,10 +11,17 @@ import {
   Truck,
   Leaf,
   Package,
+  Star,
+  Pencil,
+  Trash2,
+  Loader2,
+  MessageSquare,
 } from "lucide-react";
 import { toast } from "sonner";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
 
 type Product = {
   _id: string;
@@ -41,6 +47,22 @@ type CartItem = {
   quantity: number;
 };
 
+type ReviewUser = {
+  _id?: string;
+  id?: string;
+  name?: string;
+  profileImage?: string;
+};
+
+type Review = {
+  _id: string;
+  product: string;
+  user: ReviewUser | string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+};
+
 export default function ProductDetailsPage({
   params,
 }: {
@@ -52,6 +74,19 @@ export default function ProductDetailsPage({
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [averageRating, setAverageRating] = useState(0);
+  const [totalReviews, setTotalReviews] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+
+  const [currentUserId, setCurrentUserId] = useState("");
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(
+    null
+  );
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -86,6 +121,52 @@ export default function ProductDetailsPage({
     };
 
     fetchProduct();
+  }, [id]);
+
+  // Load logged-in customer information.
+  useEffect(() => {
+    try {
+      const savedUser = localStorage.getItem("greenbasket-user");
+
+      if (savedUser) {
+        const user = JSON.parse(savedUser);
+        setCurrentUserId(user._id || user.id || "");
+      }
+    } catch {
+      setCurrentUserId("");
+    }
+  }, []);
+
+  // Fetch product reviews.
+  const fetchReviews = async () => {
+    try {
+      setReviewsLoading(true);
+
+      const response = await fetch(
+        `${API_URL}/reviews/product/${id}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load reviews.");
+      }
+
+      setReviews(data.data?.reviews || []);
+      setAverageRating(data.data?.averageRating || 0);
+      setTotalReviews(data.data?.totalReviews || 0);
+    } catch (err) {
+      console.error("Review loading error:", err);
+      setReviews([]);
+      setAverageRating(0);
+      setTotalReviews(0);
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReviews();
   }, [id]);
 
   const handleAddToCart = () => {
@@ -131,6 +212,124 @@ export default function ProductDetailsPage({
       toast.success(`${product.name} added to cart!`);
     } catch {
       toast.error("Unable to add product. Please try again.");
+    }
+  };
+
+  // Submit or update a review.
+  const handleReviewSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const token = localStorage.getItem("greenbasket-token");
+
+    if (!token) {
+      toast.error("Please login to write a review.");
+      return;
+    }
+
+    if (comment.trim().length < 3) {
+      toast.error("Review must be at least 3 characters.");
+      return;
+    }
+
+    try {
+      setSubmittingReview(true);
+
+      const endpoint = editingReviewId
+        ? `${API_URL}/reviews/${editingReviewId}`
+        : `${API_URL}/reviews/product/${id}`;
+
+      const response = await fetch(endpoint, {
+        method: editingReviewId ? "PATCH" : "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          rating,
+          comment: comment.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to submit review.");
+      }
+
+      toast.success(
+        editingReviewId
+          ? "Review updated successfully!"
+          : "Review submitted successfully!"
+      );
+
+      setComment("");
+      setRating(5);
+      setEditingReviewId(null);
+
+      await fetchReviews();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  // Edit own review.
+  const handleEditReview = (review: Review) => {
+    setEditingReviewId(review._id);
+    setRating(review.rating);
+    setComment(review.comment);
+
+    document
+      .getElementById("review-form")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Delete own review.
+  const handleDeleteReview = async (reviewId: string) => {
+    const token = localStorage.getItem("greenbasket-token");
+
+    if (!token) {
+      toast.error("Please login first.");
+      return;
+    }
+
+    if (!window.confirm("Are you sure you want to delete this review?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_URL}/reviews/${reviewId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to delete review.");
+      }
+
+      toast.success("Review deleted successfully!");
+
+      if (editingReviewId === reviewId) {
+        setEditingReviewId(null);
+        setComment("");
+        setRating(5);
+      }
+
+      await fetchReviews();
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
     }
   };
 
@@ -190,17 +389,18 @@ export default function ProductDetailsPage({
           Back to Shop
         </Link>
 
+        {/* Product Details */}
         <div className="grid gap-9 rounded-3xl border border-gray-100 bg-white p-4 shadow-sm sm:p-7 lg:grid-cols-2 lg:gap-12 lg:p-10">
           <div className="relative min-h-[280px] overflow-hidden rounded-2xl bg-gray-100 sm:min-h-[420px]">
             <img
-  src={product.image}
-  alt={product.name}
-  className="absolute inset-0 h-full w-full object-cover"
-  onError={(event) => {
-    event.currentTarget.src =
-      "https://images.unsplash.com/photo-1590502593747-42a996133562?w=900&q=90";
-  }}
-/>
+              src={product.image}
+              alt={product.name}
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={(event) => {
+                event.currentTarget.src =
+                  "https://images.unsplash.com/photo-1590502593747-42a996133562?w=900&q=90";
+              }}
+            />
 
             {discount > 0 && (
               <span className="absolute left-4 top-4 rounded-full bg-[#174C3C] px-4 py-2 text-sm font-bold text-white">
@@ -245,6 +445,25 @@ export default function ProductDetailsPage({
                   </span>
                 </>
               )}
+            </div>
+
+            {/* Product Rating Summary */}
+            <div className="mt-4 flex items-center gap-2">
+              <div className="flex items-center gap-0.5 text-yellow-500">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={17}
+                    fill={star <= Math.round(averageRating) ? "currentColor" : "none"}
+                  />
+                ))}
+              </div>
+              <span className="text-sm font-semibold text-gray-700">
+                {averageRating > 0 ? averageRating.toFixed(1) : "No ratings"}
+              </span>
+              <span className="text-sm text-gray-500">
+                ({totalReviews} reviews)
+              </span>
             </div>
 
             <div className="mt-5 flex items-center gap-2 text-sm">
@@ -341,6 +560,253 @@ export default function ProductDetailsPage({
             </div>
           </div>
         </div>
+
+        {/* Reviews and Ratings */}
+        <section className="mt-12 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-6">
+            <div>
+              <div className="flex items-center gap-2">
+                <MessageSquare className="text-[#174C3C]" size={23} />
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Customer Reviews
+                </h2>
+              </div>
+              <p className="mt-2 text-sm text-gray-500">
+                Share your experience with this product.
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-green-50 px-5 py-3 text-center">
+              <p className="text-2xl font-bold text-[#174C3C]">
+                {averageRating.toFixed(1)} / 5
+              </p>
+              <div className="mt-1 flex justify-center text-yellow-500">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={15}
+                    fill={star <= Math.round(averageRating) ? "currentColor" : "none"}
+                  />
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-gray-500">
+                {totalReviews} customer reviews
+              </p>
+            </div>
+          </div>
+
+          {/* Review Form */}
+          <div
+            id="review-form"
+            className="mt-7 rounded-2xl border border-green-100 bg-[#F8FAF7] p-5 sm:p-6"
+          >
+            <h3 className="text-lg font-bold text-gray-900">
+              {editingReviewId ? "Edit Your Review" : "Write a Review"}
+            </h3>
+
+            {!currentUserId ? (
+              <p className="mt-3 text-sm text-gray-600">
+                Please{" "}
+                <Link
+                  href="/login"
+                  className="font-semibold text-[#174C3C] underline"
+                >
+                  login
+                </Link>{" "}
+                as a customer to submit a review.
+              </p>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="mt-4">
+                <label className="text-sm font-semibold text-gray-700">
+                  Your Rating
+                </label>
+
+                <div className="mt-2 flex gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      aria-label={`Rate ${star} stars`}
+                      className="transition hover:scale-110"
+                    >
+                      <Star
+                        size={29}
+                        className={
+                          star <= rating
+                            ? "text-yellow-500"
+                            : "text-gray-300"
+                        }
+                        fill={star <= rating ? "currentColor" : "none"}
+                      />
+                    </button>
+                  ))}
+                </div>
+
+                <label
+                  htmlFor="review-comment"
+                  className="mt-5 block text-sm font-semibold text-gray-700"
+                >
+                  Your Review
+                </label>
+
+                <textarea
+                  id="review-comment"
+                  value={comment}
+                  onChange={(event) => setComment(event.target.value)}
+                  placeholder="Share your experience with this product..."
+                  rows={4}
+                  maxLength={1000}
+                  required
+                  minLength={3}
+                  className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                />
+
+                <p className="mt-1 text-right text-xs text-gray-400">
+                  {comment.length}/1000 characters
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="submit"
+                    disabled={submittingReview}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-[#174C3C] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#10392D] disabled:opacity-60"
+                  >
+                    {submittingReview && (
+                      <Loader2 size={17} className="animate-spin" />
+                    )}
+                    {editingReviewId ? "Update Review" : "Submit Review"}
+                  </button>
+
+                  {editingReviewId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingReviewId(null);
+                        setComment("");
+                        setRating(5);
+                      }}
+                      className="rounded-xl border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-100"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Review List */}
+          <div className="mt-8">
+            <h3 className="mb-5 text-lg font-bold text-gray-900">
+              All Reviews ({totalReviews})
+            </h3>
+
+            {reviewsLoading ? (
+              <div className="flex items-center justify-center py-10">
+                <Loader2 className="animate-spin text-[#174C3C]" size={30} />
+              </div>
+            ) : reviews.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-gray-200 py-12 text-center">
+                <MessageSquare
+                  size={35}
+                  className="mx-auto text-gray-300"
+                />
+                <p className="mt-3 font-semibold text-gray-700">
+                  No reviews yet
+                </p>
+                <p className="mt-1 text-sm text-gray-500">
+                  Be the first customer to review this product!
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {reviews.map((review) => {
+                  const reviewUser =
+                    typeof review.user === "object"
+                      ? review.user
+                      : null;
+
+                  const reviewUserId =
+                    reviewUser?._id || reviewUser?.id || "";
+
+                  const isOwnReview =
+                    !!currentUserId &&
+                    reviewUserId === currentUserId;
+
+                  return (
+                    <article
+                      key={review._id}
+                      className="rounded-2xl border border-gray-100 p-5 transition hover:border-green-100"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-green-100 font-bold text-[#174C3C]">
+                            {reviewUser?.name?.charAt(0)?.toUpperCase() || "C"}
+                          </div>
+
+                          <div>
+                            <p className="font-semibold text-gray-800">
+                              {reviewUser?.name || "Customer"}
+                            </p>
+                            <p className="text-xs text-gray-400">
+                              {new Date(review.createdAt).toLocaleDateString(
+                                "en-BD",
+                                {
+                                  year: "numeric",
+                                  month: "short",
+                                  day: "numeric",
+                                }
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-0.5 text-yellow-500">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              size={16}
+                              fill={
+                                star <= review.rating
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-600">
+                        {review.comment}
+                      </p>
+
+                      {isOwnReview && (
+                        <div className="mt-4 flex gap-4 border-t border-gray-100 pt-3">
+                          <button
+                            onClick={() => handleEditReview(review)}
+                            className="flex items-center gap-1.5 text-xs font-semibold text-[#174C3C] hover:text-green-700"
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={() => handleDeleteReview(review._id)}
+                            className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 size={14} />
+                            Delete
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );
