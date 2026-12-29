@@ -81,7 +81,7 @@ export default function ProductDetailsPage({
   const [reviewsLoading, setReviewsLoading] = useState(true);
 
   const [currentUserId, setCurrentUserId] = useState("");
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [editingReviewId, setEditingReviewId] = useState<string | null>(
     null
