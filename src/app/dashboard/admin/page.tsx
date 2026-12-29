@@ -215,18 +215,18 @@ export default function AdminDashboard() {
   const hasOrderData = orderData.some((item) => item.value > 0);
 
   return (
-    <div className="min-h-screen w-full bg-[#f6f8f5]">
+   <div className="relative flex w-full items-stretch bg-[#f6f8f5]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        className="fixed inset-x-0 top-20 bottom-0 z-30 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#123d2b] text-white transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+       className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:static lg:top-auto lg:bottom-auto lg:h-auto lg:min-h-full lg:shrink-0 lg:translate-x-0 ${
+  sidebarOpen ? "translate-x-0" : "-translate-x-full"
+}`}
       >
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
           <Link href="/" className="flex items-center gap-2">
@@ -288,8 +288,8 @@ export default function AdminDashboard() {
         </div>
       </aside>
 
-      <main className="min-h-screen w-full lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
+      <main className="min-w-0 flex-1 w-full">
+       <header className="sticky top-20 z-20 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
