@@ -73,6 +73,7 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyForm);
 
   const getToken = () => {
@@ -201,46 +202,48 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleDelete = async (product: Product) => {
-    if (
-      !window.confirm(
-        `Are you sure you want to deactivate "${product.name}"?`
-      )
-    ) {
-      return;
-    }
+  const handleDelete = (product: Product) => {
+  setProductToDelete(product);
+};
 
-    try {
-      setDeletingId(product._id);
+const confirmDelete = async () => {
+  if (!productToDelete) return;
 
-      const token = getToken();
+  try {
+    setDeletingId(productToDelete._id);
 
-      const response = await fetch(
-        `${API_URL}/products/${product._id}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+    const token = getToken();
 
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Failed to deactivate product");
+    const response = await fetch(
+      `${API_URL}/products/${productToDelete._id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
 
-      toast.success("Product deactivated successfully");
-      await fetchProducts();
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Delete failed"
-      );
-    } finally {
-      setDeletingId(null);
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Failed to deactivate product");
     }
-  };
+
+    toast.success("Product deleted successfully!", {
+      description: `${productToDelete.name} has been removed from the active marketplace.`,
+    });
+
+    setProductToDelete(null);
+    await fetchProducts();
+  } catch (error) {
+    toast.error(
+      error instanceof Error ? error.message : "Delete failed"
+    );
+  } finally {
+    setDeletingId(null);
+  }
+};
 
   const handleToggleStatus = async (product: Product) => {
     try {
@@ -559,170 +562,46 @@ export default function AdminProductsPage() {
         </section>
       </div>
 
-      {editingProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 p-5">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">
-                  Edit Product
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  Update product information.
-                </p>
-              </div>
-
-              <button
-                onClick={() => setEditingProduct(null)}
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
-              >
-                <X size={20} />
-              </button>
+      {productToDelete && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+              <Trash2 size={26} className="text-red-600" />
             </div>
 
-            <form onSubmit={handleUpdate} className="space-y-4 p-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Product Name
-                  </label>
-                  <input
-                    required
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm({ ...form, name: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
+            <h2 className="text-center text-xl font-bold text-gray-900">
+              Delete Product?
+            </h2>
 
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Description
-                  </label>
-                  <textarea
-                    required
-                    rows={3}
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm({ ...form, description: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
+            <p className="mt-2 text-center text-sm leading-6 text-gray-500">
+              Are you sure you want to deactivate{" "}
+              <span className="font-semibold text-gray-800">
+                {productToDelete.name}
+              </span>
+              ? This product will no longer appear in the active marketplace.
+            </p>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Category
-                  </label>
-                  <input
-                    required
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm({ ...form, category: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
+            <div className="mt-6 flex gap-3">
+              <button
+                type="button"
+                onClick={() => setProductToDelete(null)}
+                disabled={deletingId === productToDelete._id}
+                className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
 
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Unit
-                  </label>
-                  <input
-                    required
-                    value={form.unit}
-                    onChange={(e) =>
-                      setForm({ ...form, unit: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Price (৳)
-                  </label>
-                  <input
-                    required
-                    min="0"
-                    type="number"
-                    value={form.price}
-                    onChange={(e) =>
-                      setForm({ ...form, price: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Original Price (৳)
-                  </label>
-                  <input
-                    min="0"
-                    type="number"
-                    value={form.originalPrice}
-                    onChange={(e) =>
-                      setForm({ ...form, originalPrice: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Stock
-                  </label>
-                  <input
-                    required
-                    min="0"
-                    type="number"
-                    value={form.stock}
-                    onChange={(e) =>
-                      setForm({ ...form, stock: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Image URL
-                  </label>
-                  <input
-                    required
-                    type="url"
-                    value={form.image}
-                    onChange={(e) =>
-                      setForm({ ...form, image: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-green-500"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
-                <button
-                  type="button"
-                  onClick={() => setEditingProduct(null)}
-                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-800 disabled:opacity-60"
-                >
-                  {saving && (
-                    <Loader2 size={16} className="animate-spin" />
-                  )}
-                  {saving ? "Saving..." : "Save Changes"}
-                </button>
-              </div>
-            </form>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={deletingId === productToDelete._id}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                {deletingId === productToDelete._id
+                  ? "Deleting..."
+                  : "Yes, Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}
