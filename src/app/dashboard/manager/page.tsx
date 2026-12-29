@@ -527,75 +527,103 @@ className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 fl
             })}
           </section>
 
-                    {/* Dashboard Charts */}
-          <section className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-2">
-            {/* Inventory Bar Chart */}
-            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-gray-900">
-                Product Inventory Overview
-              </h2>
-              <p className="mb-5 mt-1 text-sm text-gray-500">
-                Current stock status of your products
-              </p>
+        {/* Dashboard Charts */}
+<section className="mt-8 grid w-full grid-cols-1 gap-6 xl:grid-cols-2">
+  {/* Inventory Bar Chart */}
+  <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+    <h3 className="text-lg font-bold text-gray-900">
+      Product Inventory Overview
+    </h3>
 
-              <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={inventoryData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Bar
-                      dataKey="value"
-                      fill="#26754a"
-                      radius={[6, 6, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
+    <p className="mt-1 text-sm text-gray-500">
+      Current stock status of your products
+    </p>
 
-            {/* Order Status Pie Chart */}
-            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-bold text-gray-900">
-                Order Status Overview
-              </h2>
-              <p className="mb-5 mt-1 text-sm text-gray-500">
-                Distribution of your store orders
-              </p>
+    <div className="mt-6 h-[300px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={inventoryData}
+          margin={{ top: 10, right: 10, left: -15, bottom: 5 }}
+        >
+          <CartesianGrid
+            strokeDasharray="3 3"
+            vertical={false}
+          />
+          <XAxis
+            dataKey="name"
+            tick={{ fontSize: 11 }}
+            interval={0}
+          />
+          <YAxis
+            allowDecimals={false}
+            tick={{ fontSize: 11 }}
+          />
+          <Tooltip />
+          <Bar
+            dataKey="value"
+            name="Total"
+            fill="#26754a"
+            radius={[7, 7, 0, 0]}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  </div>
 
-              <div className="h-72 w-full">
-                {orderChartData.some((item) => item.value > 0) ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={orderChartData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="45%"
-                        outerRadius={85}
-                        label
-                      >
-                        {orderChartData.map((entry, index) => (
-                          <Cell
-                            key={entry.name}
-                            fill={chartColors[index]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
-                    No order data available
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+  {/* Order Status Donut Chart */}
+  <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+    <h3 className="text-lg font-bold text-gray-900">
+      Order Status Overview
+    </h3>
+
+    <p className="mt-1 text-sm text-gray-500">
+      Distribution of your store orders
+    </p>
+
+    <div className="mt-6 h-[300px] w-full">
+      {orderChartData.some((item) => item.value > 0) ? (
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={orderChartData.filter((item) => item.value > 0)}
+              dataKey="value"
+              nameKey="name"
+              cx="50%"
+              cy="45%"
+              outerRadius={95}
+              innerRadius={55}
+              paddingAngle={3}
+              label
+            >
+              {orderChartData
+                .filter((item) => item.value > 0)
+                .map((item) => (
+                  <Cell
+                    key={item.name}
+                    fill={
+                      chartColors[
+                        orderChartData
+                          .filter((entry) => entry.value > 0)
+                          .findIndex(
+                            (entry) => entry.name === item.name
+                          )
+                      ]
+                    }
+                  />
+                ))}
+            </Pie>
+            <Tooltip />
+            <Legend />
+          </PieChart>
+        </ResponsiveContainer>
+      ) : (
+        <div className="flex h-full items-center justify-center text-sm text-gray-400">
+          No order data available
+        </div>
+      )}
+    </div>
+  </div>
+</section>
 
           {/* Manage Orders */}
           <section id="orders" className="mt-10 scroll-mt-24">
