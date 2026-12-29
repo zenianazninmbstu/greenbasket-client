@@ -264,7 +264,7 @@ export default function ProductDetailsPage({
       );
 
       setComment("");
-      setRating(5);
+      setRating(0);
       setEditingReviewId(null);
 
       await fetchReviews();
