@@ -73,9 +73,9 @@ const navigation = [
     icon: Package,
   },
   {
-    name: "Manage Orders",
-    href: "#orders",
-    icon: ClipboardList,
+  name: "Manage Orders",
+href: "/dashboard/manager/orders",
+icon: ClipboardList,
   },
   {
     name: "My Profile",
