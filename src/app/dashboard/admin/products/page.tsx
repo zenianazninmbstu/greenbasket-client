@@ -209,13 +209,15 @@ export default function AdminProductsPage() {
 const confirmDelete = async () => {
   if (!productToDelete) return;
 
+  const deletedProduct = productToDelete;
+
   try {
-    setDeletingId(productToDelete._id);
+    setDeletingId(deletedProduct._id);
 
     const token = getToken();
 
     const response = await fetch(
-      `${API_URL}/products/${productToDelete._id}`,
+      `${API_URL}/products/${deletedProduct._id}`,
       {
         method: "DELETE",
         headers: {
@@ -227,15 +229,19 @@ const confirmDelete = async () => {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(data.message || "Failed to deactivate product");
+      throw new Error(data.message || "Failed to delete product");
     }
 
-    toast.success("Product deleted successfully!", {
-      description: `${productToDelete.name} has been removed from the active marketplace.`,
-    });
+    // Immediately remove product from the list
+    setProducts((prev) =>
+      prev.filter((product) => product._id !== deletedProduct._id)
+    );
 
     setProductToDelete(null);
-    await fetchProducts();
+
+    toast.success("Product deleted successfully!", {
+      description: `${deletedProduct.name} has been removed from the list.`,
+    });
   } catch (error) {
     toast.error(
       error instanceof Error ? error.message : "Delete failed"
@@ -244,7 +250,6 @@ const confirmDelete = async () => {
     setDeletingId(null);
   }
 };
-
   const handleToggleStatus = async (product: Product) => {
     try {
       const token = getToken();
