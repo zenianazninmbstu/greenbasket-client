@@ -279,7 +279,7 @@ export default function ManagerDashboard() {
   ];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#f6f8f5]">
+    <div className="relative flex w-full items-stretch bg-[#f6f8f5]">
 
       {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
@@ -291,9 +291,9 @@ export default function ManagerDashboard() {
 
       {/* Manager Sidebar */}
       <aside
-        className={`absolute left-0 top-0 bottom-0 z-40 flex h-full w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:static lg:top-auto lg:bottom-auto lg:h-auto lg:min-h-full lg:shrink-0 lg:translate-x-0 ${
+  sidebarOpen ? "translate-x-0" : "-translate-x-full"
+}`}
       >
         {/* Sidebar Logo */}
         <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-6">
@@ -369,7 +369,7 @@ export default function ManagerDashboard() {
       </aside>
 
       {/* Main Dashboard Content */}
-      <main className="min-h-screen w-full lg:pl-72">
+      <main className="min-w-0 flex-1 w-full">
 
         {/* Dashboard Header */}
         <header className="sticky top-20 z-20 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 shadow-sm sm:px-8">
