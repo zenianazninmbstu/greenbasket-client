@@ -142,7 +142,7 @@ export default function ManagerOrdersPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-[#f6f8f5] px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-[60vh] bg-[#f6f8f5] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <Link
           href="/dashboard/manager"
