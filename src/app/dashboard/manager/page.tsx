@@ -68,9 +68,19 @@ const navigation = [
     icon: LayoutDashboard,
   },
   {
+    name: "My Products",
+    href: "/dashboard/manager/products",
+    icon: Package,
+  },
+  {
     name: "Manage Orders",
     href: "#orders",
     icon: ClipboardList,
+  },
+  {
+    name: "My Profile",
+    href: "/dashboard/manager/profile",
+    icon: Wallet,
   },
 ];
 
@@ -272,16 +282,16 @@ export default function ManagerDashboard() {
     <div className="min-h-screen w-full bg-[#f6f8f5]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#123d2b] text-white transition-transform duration-300 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+      className={`fixed left-0 top-20 bottom-0 z-50 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white transition-transform duration-300 lg:translate-x-0 ${
+  sidebarOpen ? "translate-x-0" : "-translate-x-full"
+}`}
       >
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
           <Link href="/" className="flex items-center gap-2">
@@ -346,7 +356,7 @@ export default function ManagerDashboard() {
 
       {/* Main Content */}
       <main className="min-h-screen w-full lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
+        <header className="sticky top-20 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
