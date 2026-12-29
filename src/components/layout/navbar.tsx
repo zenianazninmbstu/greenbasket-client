@@ -205,7 +205,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-8 xl:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -217,7 +217,7 @@ export default function Navbar() {
           ))}
         </div>
 
-       <div className="hidden items-center gap-4 md:flex">
+       <div className="hidden items-center gap-4 xl:flex">
   {user?.role === "customer" && (
     <Link
   href="/wishlist"
@@ -341,10 +341,11 @@ export default function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-3 md:hidden">
+        <div className="flex items-center gap-3 xl:hidden">
   {user?.role === "customer" && (
     <Link
   href="/wishlist"
+  
   aria-label="My Wishlist"
   title="My Wishlist"
   onClick={() => setIsMenuOpen(false)}
@@ -373,7 +374,7 @@ export default function Navbar() {
       </nav>
 
       {isMenuOpen && (
-        <div className="border-t border-green-100 bg-white px-4 py-5 md:hidden">
+        <div className="border-t border-green-100 bg-white px-4 py-5 xl:hidden">
           <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <Link
