@@ -591,10 +591,7 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-          <footer className="mt-8 pb-4 text-center text-xs text-gray-400">
-            © {new Date().getFullYear()} GreenBasket Admin Panel. All rights
-            reserved.
-          </footer>
+         
         </div>
       </main>
     </div>
