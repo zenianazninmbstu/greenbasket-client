@@ -547,7 +547,7 @@ export default function AdminDashboard() {
                       Product management
                     </p>
                     <p className="text-xs text-gray-500">
-                      Management section ready for integration
+                      Product management is active
                     </p>
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export default function AdminDashboard() {
                       Order monitoring
                     </p>
                     <p className="text-xs text-gray-500">
-                      Order management section pending
+                      Order management is active
                     </p>
                   </div>
                 </div>
