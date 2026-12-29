@@ -1,9 +1,9 @@
+
 import Link from "next/link";
 import {
   ShoppingBasket,
   Globe,
   Camera,
-  MessageCircle,
   Mail,
   Phone,
   MapPin,
@@ -29,7 +29,6 @@ export default function Footer() {
     <footer className="bg-[#102F23] text-white">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
-          {/* Brand Information */}
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D8F36A] text-green-950">
@@ -51,39 +50,46 @@ export default function Footer() {
             </p>
 
             <div className="mt-6 flex items-center gap-3">
-  <a
-    href="https://facebook.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Facebook"
-    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
-  >
-    <Globe size={18} />
-  </a>
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+              >
+                <Globe size={18} />
+              </a>
 
-  <a
-    href="https://instagram.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Instagram"
-    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
-  >
-    <Camera size={18} />
-  </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+              >
+                <Camera size={18} />
+              </a>
 
-  <a
-    href="https://twitter.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Twitter"
-    className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
-  >
-    <MessageCircle size={18} />
-  </a>
-</div>
+              <a
+                href="https://x.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M18.901 1.153h3.68l-8.04 9.19 9.456 12.504h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.83L0 1.153h7.594l5.243 6.932zm-1.29 19.494h2.039L6.486 3.238H4.298z" />
+                </svg>
+              </a>
+            </div>
           </div>
 
-          {/* Quick Links */}
           <div>
             <h3 className="text-lg font-bold">Quick Links</h3>
             <div className="mt-5 flex flex-col gap-3">
@@ -100,7 +106,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Customer Support */}
           <div>
             <h3 className="text-lg font-bold">Customer Support</h3>
             <div className="mt-5 flex flex-col gap-3">
@@ -117,7 +122,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Contact Information */}
           <div>
             <h3 className="text-lg font-bold">Get In Touch</h3>
 
@@ -154,7 +158,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Footer */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
           <p className="text-xs leading-6 text-green-100/60 sm:text-sm">
             © {new Date().getFullYear()} GreenBasket. All rights reserved.
