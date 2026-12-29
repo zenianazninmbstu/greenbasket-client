@@ -2,6 +2,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
 import Link from "next/link";
 import {
   Package,
@@ -278,6 +291,28 @@ export default function ManagerDashboard() {
     },
   ];
 
+    const inventoryData = [
+    { name: "Available", value: stats?.availableProducts ?? 0 },
+    { name: "Low Stock", value: stats?.lowStockProducts ?? 0 },
+    { name: "Out of Stock", value: stats?.outOfStockProducts ?? 0 },
+  ];
+
+  const orderChartData = [
+    { name: "Pending", value: stats?.pendingOrders ?? 0 },
+    { name: "Completed", value: stats?.completedOrders ?? 0 },
+    {
+      name: "Other",
+      value: Math.max(
+        (stats?.totalOrders ?? 0) -
+          (stats?.pendingOrders ?? 0) -
+          (stats?.completedOrders ?? 0),
+        0
+      ),
+    },
+  ];
+
+  const chartColors = ["#f59e0b", "#16a34a", "#64748b"];
+
   return (
     <div className="relative flex w-full items-stretch bg-[#f6f8f5]">
 
@@ -490,6 +525,76 @@ className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 fl
                 </div>
               );
             })}
+          </section>
+
+                    {/* Dashboard Charts */}
+          <section className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            {/* Inventory Bar Chart */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-gray-900">
+                Product Inventory Overview
+              </h2>
+              <p className="mb-5 mt-1 text-sm text-gray-500">
+                Current stock status of your products
+              </p>
+
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={inventoryData}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis allowDecimals={false} />
+                    <Tooltip />
+                    <Bar
+                      dataKey="value"
+                      fill="#26754a"
+                      radius={[6, 6, 0, 0]}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Order Status Pie Chart */}
+            <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-gray-900">
+                Order Status Overview
+              </h2>
+              <p className="mb-5 mt-1 text-sm text-gray-500">
+                Distribution of your store orders
+              </p>
+
+              <div className="h-72 w-full">
+                {orderChartData.some((item) => item.value > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={orderChartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="45%"
+                        outerRadius={85}
+                        label
+                      >
+                        {orderChartData.map((entry, index) => (
+                          <Cell
+                            key={entry.name}
+                            fill={chartColors[index]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                    No order data available
+                  </div>
+                )}
+              </div>
+            </div>
           </section>
 
           {/* Manage Orders */}
