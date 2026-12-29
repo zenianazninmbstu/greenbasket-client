@@ -343,10 +343,11 @@ greenbasket-client/
 ├── package.json
 ├── package-lock.json
 └── README.md
+```
 
 ### Backend Repository
 
-
+```text
 greenbasket-server/
 ├── src/
 │   ├── config/
@@ -359,6 +360,8 @@ greenbasket-server/
 ├── package.json
 ├── package-lock.json
 └── README.md
+```
+
 ---
 
 ## 🔐 Security
