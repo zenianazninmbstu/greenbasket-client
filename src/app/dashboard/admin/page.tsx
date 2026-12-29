@@ -21,6 +21,19 @@ import {
   Truck,
   AlertCircle,
 } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from "recharts";
 import { toast } from "sonner";
 
 type Stats = {
@@ -34,6 +47,9 @@ type Stats = {
   totalRevenue: number;
 };
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://greenbasket-server-henna.vercel.app/api";
+
 const navigation = [
   { name: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
   { name: "Manage Products", href: "/dashboard/admin/products", icon: Package },
@@ -42,146 +58,164 @@ const navigation = [
   { name: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
 ];
 
+const COLORS = ["#f59e0b", "#16a34a", "#64748b"];
+
 export default function AdminDashboard() {
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const [stats, setStats] = useState<Stats>({
+    totalCustomers: 0,
+    totalManagers: 0,
+    totalStores: 0,
+    totalProducts: 0,
+    totalOrders: 0,
+    pendingOrders: 0,
+    deliveredOrders: 0,
+    totalRevenue: 0,
+  });
 
-const [stats, setStats] = useState<Stats>({
-  totalCustomers: 0,
-  totalManagers: 0,
-  totalStores: 0,
-  totalProducts: 0,
-  totalOrders: 0,
-  pendingOrders: 0,
-  deliveredOrders: 0,
-  totalRevenue: 0,
-});
-const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-  const verifyAdmin = async () => {
-    const token = localStorage.getItem("greenbasket-token");
+    const verifyAdmin = async () => {
+      const token = localStorage.getItem("greenbasket-token");
 
-    if (!token) {
-      toast.error("Please login first");
-      router.replace("/login");
-      return;
-    }
-
-    try {
-      const authResponse = await fetch(
-        "http://localhost:5000/api/auth/me",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          cache: "no-store",
-        }
-      );
-
-      const authData = await authResponse.json();
-
-      if (!authResponse.ok || authData.user?.role !== "admin") {
-        toast.error("Access denied. Admin permission required.");
-        localStorage.removeItem("greenbasket-token");
+      if (!token) {
+        toast.error("Please login first");
         router.replace("/login");
         return;
       }
 
-      const statsResponse = await fetch(
-        "http://localhost:5000/api/admin/stats",
-        {
+      try {
+        const authResponse = await fetch(`${API_URL}/auth/me`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
           cache: "no-store",
+        });
+
+        const authData = await authResponse.json();
+
+        if (!authResponse.ok || authData.user?.role !== "admin") {
+          toast.error("Access denied. Admin permission required.");
+          localStorage.removeItem("greenbasket-token");
+          router.replace("/login");
+          return;
         }
-      );
 
-      const statsData = await statsResponse.json();
+        const statsResponse = await fetch(`${API_URL}/admin/stats`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        });
 
-      if (!statsResponse.ok) {
-        throw new Error(
-          statsData.message || "Could not load dashboard statistics"
-        );
+        const statsData = await statsResponse.json();
+
+        if (!statsResponse.ok) {
+          throw new Error(
+            statsData.message || "Could not load dashboard statistics"
+          );
+        }
+
+        if (statsData.success && statsData.stats) {
+          setStats(statsData.stats);
+        }
+      } catch (error) {
+        console.error("Dashboard error:", error);
+        toast.error("Could not load dashboard data");
+      } finally {
+        setLoading(false);
       }
+    };
 
-      if (statsData.success && statsData.stats) {
-        setStats(statsData.stats);
-      }
-    } catch (error) {
-      console.error("Dashboard error:", error);
-      toast.error("Could not verify admin access");
-      router.replace("/login");
-    } finally {
-      setLoading(false);
-    }
-  };
+    verifyAdmin();
+  }, [router]);
 
-  verifyAdmin();
-}, [router]);
+  const statCards = [
+    {
+      title: "Total Customers",
+      value: stats.totalCustomers.toLocaleString("en-BD"),
+      icon: Users,
+      color: "bg-blue-50 text-blue-600",
+      description: "Registered customers",
+    },
+    {
+      title: "Total Store Managers",
+      value: stats.totalManagers.toLocaleString("en-BD"),
+      icon: Users,
+      color: "bg-indigo-50 text-indigo-600",
+      description: "Registered store managers",
+    },
+    {
+      title: "Total Stores",
+      value: stats.totalStores.toLocaleString("en-BD"),
+      icon: Leaf,
+      color: "bg-teal-50 text-teal-600",
+      description: "Stores with registered products",
+    },
+    {
+      title: "Total Products",
+      value: stats.totalProducts.toLocaleString("en-BD"),
+      icon: Package,
+      color: "bg-purple-50 text-purple-600",
+      description: "All registered products",
+    },
+    {
+      title: "Total Orders",
+      value: stats.totalOrders.toLocaleString("en-BD"),
+      icon: ShoppingBag,
+      color: "bg-orange-50 text-orange-600",
+      description: "All customer orders",
+    },
+    {
+      title: "Pending Orders",
+      value: stats.pendingOrders.toLocaleString("en-BD"),
+      icon: Clock,
+      color: "bg-amber-50 text-amber-600",
+      description: "Orders awaiting processing",
+    },
+    {
+      title: "Delivered Orders",
+      value: stats.deliveredOrders.toLocaleString("en-BD"),
+      icon: Truck,
+      color: "bg-green-50 text-green-600",
+      description: "Successfully delivered orders",
+    },
+    {
+      title: "Total Revenue",
+      value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
+      icon: TrendingUp,
+      color: "bg-emerald-50 text-emerald-700",
+      description: "Revenue from successful payments",
+    },
+  ];
 
- const statCards = [
-  {
-    title: "Total Customers",
-    value: stats.totalCustomers.toLocaleString("en-BD"),
-    icon: Users,
-    color: "bg-blue-50 text-blue-600",
-    description: "Registered customers",
-  },
-  {
-    title: "Total Store Managers",
-    value: stats.totalManagers.toLocaleString("en-BD"),
-    icon: Users,
-    color: "bg-indigo-50 text-indigo-600",
-    description: "Registered store managers",
-  },
-  {
-    title: "Total Stores",
-    value: stats.totalStores.toLocaleString("en-BD"),
-    icon: Leaf,
-    color: "bg-teal-50 text-teal-600",
-    description: "Stores with registered products",
-  },
-  {
-    title: "Total Products",
-    value: stats.totalProducts.toLocaleString("en-BD"),
-    icon: Package,
-    color: "bg-purple-50 text-purple-600",
-    description: "All registered products",
-  },
-  {
-    title: "Total Orders",
-    value: stats.totalOrders.toLocaleString("en-BD"),
-    icon: ShoppingBag,
-    color: "bg-orange-50 text-orange-600",
-    description: "All customer orders",
-  },
-  {
-    title: "Pending Orders",
-    value: stats.pendingOrders.toLocaleString("en-BD"),
-    icon: Clock,
-    color: "bg-amber-50 text-amber-600",
-    description: "Orders awaiting processing",
-  },
-  {
-    title: "Delivered Orders",
-    value: stats.deliveredOrders.toLocaleString("en-BD"),
-    icon: Truck,
-    color: "bg-green-50 text-green-600",
-    description: "Successfully delivered orders",
-  },
-  {
-    title: "Total Revenue",
-    value: `৳${stats.totalRevenue.toLocaleString("en-BD")}`,
-    icon: TrendingUp,
-    color: "bg-emerald-50 text-emerald-700",
-    description: "Revenue from successful payments",
-  },
-];
+  const platformData = [
+    { name: "Customers", total: stats.totalCustomers },
+    { name: "Managers", total: stats.totalManagers },
+    { name: "Stores", total: stats.totalStores },
+    { name: "Products", total: stats.totalProducts },
+    { name: "Orders", total: stats.totalOrders },
+  ];
+
+  const otherOrders = Math.max(
+    0,
+    stats.totalOrders - stats.pendingOrders - stats.deliveredOrders
+  );
+
+  const orderData = [
+    { name: "Pending", value: stats.pendingOrders },
+    { name: "Delivered", value: stats.deliveredOrders },
+    { name: "Other statuses", value: otherOrders },
+  ];
+
+  const hasPlatformData = platformData.some((item) => item.total > 0);
+  const hasOrderData = orderData.some((item) => item.value > 0);
+
   return (
-    <div className="min-h-screen bg-[#f6f8f5]">
+    <div className="min-h-screen w-full bg-[#f6f8f5]">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/40 lg:hidden"
@@ -254,7 +288,7 @@ const [loading, setLoading] = useState(true);
         </div>
       </aside>
 
-      <main className="min-h-screen lg:pl-72">
+      <main className="min-h-screen w-full lg:pl-72">
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
           <div className="flex items-center gap-4">
             <button
@@ -286,7 +320,7 @@ const [loading, setLoading] = useState(true);
           </div>
         </header>
 
-        <div className="p-5 sm:p-8">
+        <div className="w-full p-4 sm:p-6 lg:p-8">
           <section className="mb-8 rounded-2xl bg-gradient-to-r from-[#174c35] to-[#26754a] p-6 text-white shadow-sm sm:p-8">
             <p className="text-sm font-medium text-green-100">
               Welcome back, Administrator!
@@ -314,7 +348,7 @@ const [loading, setLoading] = useState(true);
             )}
           </div>
 
-          <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {statCards.map((card) => {
               const Icon = card.icon;
 
@@ -346,7 +380,111 @@ const [loading, setLoading] = useState(true);
             })}
           </section>
 
-          <section className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <section className="mt-8 grid w-full grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+              <h3 className="text-lg font-bold text-gray-900">
+                Platform Overview
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Customers, managers, stores, products and orders
+              </p>
+
+              <div className="mt-6 h-[300px] w-full">
+                {loading ? (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                    Loading chart...
+                  </div>
+                ) : hasPlatformData ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={platformData}
+                      margin={{ top: 10, right: 10, left: -15, bottom: 5 }}
+                    >
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="name"
+                        tick={{ fontSize: 11 }}
+                        interval={0}
+                      />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Bar
+                        dataKey="total"
+                        name="Total"
+                        fill="#26754a"
+                        radius={[7, 7, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                    No platform statistics available yet.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+              <h3 className="text-lg font-bold text-gray-900">
+                Order Status
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Distribution of customer orders by status
+              </p>
+
+              <div className="mt-6 h-[300px] w-full">
+                {loading ? (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                    Loading chart...
+                  </div>
+                ) : hasOrderData ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={orderData.filter((item) => item.value > 0)}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="45%"
+                        outerRadius={95}
+                        innerRadius={55}
+                        paddingAngle={3}
+                        label
+                      >
+                        {orderData
+                          .filter((item) => item.value > 0)
+                          .map((item) => (
+                            <Cell
+                              key={item.name}
+                              fill={
+                                COLORS[
+                                  orderData
+                                    .filter((entry) => entry.value > 0)
+                                    .findIndex(
+                                      (entry) => entry.name === item.name
+                                    )
+                                ]
+                              }
+                            />
+                          ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="flex h-full items-center justify-center text-sm text-gray-400">
+                    No order data available yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-8 grid w-full grid-cols-1 gap-6 xl:grid-cols-2">
             <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
               <h3 className="text-lg font-bold text-gray-900">
                 Quick Management
@@ -360,12 +498,12 @@ const [loading, setLoading] = useState(true);
                   const Icon = item.icon;
 
                   return (
-                   <Link
-  key={item.name}
-  href={item.href}
-  prefetch={false}
-  className="relative z-10 flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
->
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      prefetch={false}
+                      className="relative z-10 flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:bg-green-50"
+                    >
                       <div className="flex items-center gap-3">
                         <div className="rounded-lg bg-green-50 p-2 text-[#174c35]">
                           <Icon size={20} />
@@ -445,7 +583,7 @@ const [loading, setLoading] = useState(true);
                       Analytics integration
                     </p>
                     <p className="text-xs text-gray-500">
-                     Live statistics connected with MongoDB
+                      Live statistics connected with MongoDB
                     </p>
                   </div>
                 </div>
