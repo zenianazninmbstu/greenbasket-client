@@ -279,22 +279,29 @@ export default function ManagerDashboard() {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-[#f6f8f5]">
+    <div className="relative min-h-screen w-full bg-[#f6f8f5]">
+
+      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-x-0 top-20 bottom-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-x-0 top-20 bottom-0 z-30 bg-black/40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Manager Sidebar */}
       <aside
-      className={`fixed left-0 top-20 bottom-0 z-50 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white transition-transform duration-300 lg:translate-x-0 ${
-  sidebarOpen ? "translate-x-0" : "-translate-x-full"
-}`}
+        className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
-        <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
-          <Link href="/" className="flex items-center gap-2">
+        {/* Sidebar Logo */}
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-white/10 px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2"
+            onClick={() => setSidebarOpen(false)}
+          >
             <Leaf size={30} className="text-[#b8e4a5]" />
             <span className="text-2xl font-bold tracking-tight">
               GreenBasket
@@ -303,24 +310,30 @@ export default function ManagerDashboard() {
 
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden"
+            className="rounded-lg p-2 hover:bg-white/10 lg:hidden"
             aria-label="Close sidebar"
           >
             <X size={24} />
           </button>
         </div>
 
-        <div className="px-6 py-7">
+        {/* Sidebar Heading */}
+        <div className="shrink-0 px-6 py-7">
           <p className="text-xs font-semibold uppercase tracking-[2px] text-green-200">
             Store Management
           </p>
-          <h2 className="mt-2 text-lg font-semibold">Manager Panel</h2>
+
+          <h2 className="mt-2 text-lg font-semibold">
+            Manager Panel
+          </h2>
+
           <p className="mt-1 text-sm text-green-100/70">
             Manage your store operations
           </p>
         </div>
 
-        <nav className="flex-1 space-y-2 px-4">
+        {/* Sidebar Navigation */}
+        <nav className="flex-1 space-y-2 px-4 pb-6">
           {navigation.map((item) => {
             const Icon = item.icon;
             const active = item.name === "Overview";
@@ -343,7 +356,8 @@ export default function ManagerDashboard() {
           })}
         </nav>
 
-        <div className="border-t border-white/10 p-4">
+        {/* Sidebar Footer */}
+        <div className="mt-auto shrink-0 border-t border-white/10 p-4">
           <Link
             href="/"
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-green-50 hover:bg-white/10"
@@ -354,9 +368,11 @@ export default function ManagerDashboard() {
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main Dashboard Content */}
       <main className="min-h-screen w-full lg:pl-72">
-        <header className="sticky top-20 z-30 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 sm:px-8">
+
+        {/* Dashboard Header */}
+        <header className="sticky top-20 z-20 flex h-20 items-center justify-between border-b border-gray-100 bg-white px-5 shadow-sm sm:px-8">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -370,6 +386,7 @@ export default function ManagerDashboard() {
               <p className="text-sm text-gray-500">
                 GreenBasket / Manager
               </p>
+
               <h1 className="text-lg font-bold text-gray-900 sm:text-xl">
                 Dashboard Overview
               </h1>
@@ -380,36 +397,44 @@ export default function ManagerDashboard() {
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e8f3e5] font-bold text-[#174c35]">
               M
             </div>
+
             <div>
               <p className="text-sm font-semibold text-gray-900">
                 GreenBasket Manager
               </p>
-              <p className="text-xs text-gray-500">Store Manager</p>
+
+              <p className="text-xs text-gray-500">
+                Store Manager
+              </p>
             </div>
           </div>
         </header>
 
         <div className="w-full p-4 sm:p-6 lg:p-8">
-          {/* Welcome */}
+
+          {/* Welcome Section */}
           <section className="mb-8 rounded-2xl bg-gradient-to-r from-[#174c35] to-[#26754a] p-6 text-white shadow-sm sm:p-8">
             <p className="text-sm font-medium text-green-100">
               Welcome back, Store Manager!
             </p>
+
             <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
               Manage Your Store
             </h2>
+
             <p className="mt-2 max-w-xl text-sm leading-6 text-green-50/80">
               Monitor your products, manage customer orders, and track
               your store sales from one place.
             </p>
           </section>
 
-          {/* Statistics */}
+          {/* Statistics Heading */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-gray-900">
                 Store Statistics
               </h2>
+
               <p className="mt-1 text-sm text-gray-500">
                 Overview of your store performance
               </p>
@@ -428,6 +453,7 @@ export default function ManagerDashboard() {
             </button>
           </div>
 
+          {/* Statistics Cards */}
           <section className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {statCards.map((card) => {
               const Icon = card.icon;
@@ -466,12 +492,13 @@ export default function ManagerDashboard() {
             })}
           </section>
 
-          {/* Orders */}
+          {/* Manage Orders */}
           <section id="orders" className="mt-10 scroll-mt-24">
             <div className="mb-5">
               <h2 className="text-xl font-bold text-gray-900">
                 Manage Orders
               </h2>
+
               <p className="mt-1 text-sm text-gray-500">
                 View customer orders and update their status.
               </p>
@@ -487,9 +514,11 @@ export default function ManagerDashboard() {
                   className="mx-auto mb-4 text-gray-300"
                   size={45}
                 />
+
                 <h2 className="text-xl font-bold text-gray-800">
                   No orders found
                 </h2>
+
                 <p className="mt-2 text-gray-500">
                   New customer orders will appear here.
                 </p>
@@ -503,10 +532,14 @@ export default function ManagerDashboard() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
                       <div>
-                        <p className="text-xs text-gray-400">Order ID</p>
+                        <p className="text-xs text-gray-400">
+                          Order ID
+                        </p>
+
                         <h3 className="font-bold text-gray-900">
                           #{order._id.slice(-8).toUpperCase()}
                         </h3>
+
                         <p className="mt-1 text-xs text-gray-500">
                           {new Date(order.createdAt).toLocaleString()}
                         </p>
@@ -532,6 +565,7 @@ export default function ManagerDashboard() {
                               <span className="text-gray-600">
                                 {item.name} × {item.quantity}
                               </span>
+
                               <span className="font-medium text-gray-800">
                                 ৳{(item.price * item.quantity).toFixed(2)}
                               </span>
@@ -542,6 +576,7 @@ export default function ManagerDashboard() {
                         <p className="mt-4 text-sm text-gray-600">
                           Phone: {order.phone}
                         </p>
+
                         <p className="mt-1 text-sm text-gray-600">
                           Address: {order.deliveryAddress}, {order.city}
                         </p>
@@ -552,9 +587,11 @@ export default function ManagerDashboard() {
                           <p className="text-xs text-gray-400">
                             Order Total
                           </p>
+
                           <p className="text-2xl font-bold text-green-700">
                             ৳{order.total.toFixed(2)}
                           </p>
+
                           <p className="mt-1 text-xs capitalize text-gray-500">
                             Payment: {order.paymentStatus}
                           </p>
@@ -594,6 +631,7 @@ export default function ManagerDashboard() {
             )}
           </section>
 
+          {/* Dashboard Footer */}
           <footer className="mt-8 pb-4 text-center text-xs text-gray-400">
             © {new Date().getFullYear()} GreenBasket Manager Panel. All
             rights reserved.
