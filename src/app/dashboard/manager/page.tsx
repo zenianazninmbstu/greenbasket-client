@@ -69,7 +69,7 @@ const navigation = [
   },
   {
     name: "My Products",
-    href: "/dashboard/manager/products",
+    href: "/dashboard/manager/products/my-store",
     icon: Package,
   },
   {
