@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import {
   ShoppingBasket,
   ShoppingCart,
@@ -18,6 +18,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getCartStorageKey } from "@/lib/cart";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -35,58 +39,93 @@ interface NavbarUser {
 
 export default function Navbar() {
   const router = useRouter();
+   const pathname = usePathname();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [user, setUser] = useState<NavbarUser | null>(null);
   const [cartCount, setCartCount] = useState(0);
+  const [wishlistCount, setWishlistCount] = useState(0);
 
   useEffect(() => {
-    const syncNavbar = () => {
-      const savedUser = localStorage.getItem("greenbasket-user");
+  const syncNavbar = async () => {
+    const savedUser = localStorage.getItem("greenbasket-user");
+    const token = localStorage.getItem("greenbasket-token");
 
-      if (savedUser) {
-        try {
-          setUser(JSON.parse(savedUser));
-        } catch {
-          localStorage.removeItem("greenbasket-user");
-          setUser(null);
-        }
-      } else {
+    let currentUser: NavbarUser | null = null;
+
+    if (savedUser) {
+      try {
+        currentUser = JSON.parse(savedUser);
+        setUser(currentUser);
+      } catch {
+        localStorage.removeItem("greenbasket-user");
         setUser(null);
       }
+    } else {
+      setUser(null);
+    }
 
+    // Cart Count
     const savedCart = localStorage.getItem(getCartStorageKey());
 
-      if (savedCart) {
-        try {
-          const cart = JSON.parse(savedCart);
-          setCartCount(
-            Array.isArray(cart)
-              ? cart.reduce(
-                  (total: number, item: { quantity?: number }) =>
-                    total + (item.quantity || 0),
-                  0
-                )
-              : 0
-          );
-        } catch {
-          setCartCount(0);
-        }
-      } else {
+    if (savedCart) {
+      try {
+        const cart = JSON.parse(savedCart);
+
+        setCartCount(
+          Array.isArray(cart)
+            ? cart.reduce(
+                (total: number, item: { quantity?: number }) =>
+                  total + (item.quantity || 0),
+                0
+              )
+            : 0
+        );
+      } catch {
         setCartCount(0);
       }
-    };
+    } else {
+      setCartCount(0);
+    }
 
-    syncNavbar();
-    window.addEventListener("storage", syncNavbar);
-    window.addEventListener("greenbasket-update", syncNavbar);
+    // Wishlist Count
+    if (currentUser?.role === "customer" && token) {
+      try {
+        const response = await fetch(`${API_URL}/wishlist`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-    return () => {
-      window.removeEventListener("storage", syncNavbar);
-      window.removeEventListener("greenbasket-update", syncNavbar);
-    };
-  }, []);
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setWishlistCount(
+            Array.isArray(data.products) ? data.products.length : 0
+          );
+        } else {
+          setWishlistCount(0);
+        }
+      } catch (error) {
+        console.error("Wishlist count error:", error);
+        setWishlistCount(0);
+      }
+    } else {
+      setWishlistCount(0);
+    }
+  };
+
+  syncNavbar();
+
+  window.addEventListener("storage", syncNavbar);
+  window.addEventListener("greenbasket-update", syncNavbar);
+
+  return () => {
+    window.removeEventListener("storage", syncNavbar);
+    window.removeEventListener("greenbasket-update", syncNavbar);
+  };
+}, [pathname]);
 
   const handleLogout = () => {
   localStorage.removeItem("greenbasket-token");
@@ -94,6 +133,7 @@ export default function Navbar() {
 
   setUser(null);
   setCartCount(0);
+  setWishlistCount(0);
   setIsProfileOpen(false);
   setIsMenuOpen(false);
 
@@ -180,13 +220,19 @@ export default function Navbar() {
        <div className="hidden items-center gap-4 md:flex">
   {user?.role === "customer" && (
     <Link
-      href="/wishlist"
-      aria-label="My Wishlist"
-      title="My Wishlist"
-      className="rounded-full p-2 text-gray-700 transition-colors hover:bg-red-50 hover:text-red-500"
-    >
-      <Heart size={22} />
-    </Link>
+  href="/wishlist"
+  aria-label="My Wishlist"
+  title="My Wishlist"
+  className="relative rounded-full p-2 text-gray-700 transition-colors hover:bg-green-50 hover:text-green-700"
+>
+  <Heart size={22} />
+
+  {wishlistCount > 0 && (
+    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-green-600 px-1 text-xs font-bold text-white">
+      {wishlistCount}
+    </span>
+  )}
+</Link>
   )}
 
   {cartLink}
@@ -298,14 +344,20 @@ export default function Navbar() {
         <div className="flex items-center gap-3 md:hidden">
   {user?.role === "customer" && (
     <Link
-      href="/wishlist"
-      aria-label="My Wishlist"
-      title="My Wishlist"
-      onClick={() => setIsMenuOpen(false)}
-      className="rounded-full p-2 text-gray-700 transition-colors hover:bg-red-50 hover:text-red-500"
-    >
-      <Heart size={22} />
-    </Link>
+  href="/wishlist"
+  aria-label="My Wishlist"
+  title="My Wishlist"
+  onClick={() => setIsMenuOpen(false)}
+  className="relative rounded-full p-2 text-gray-700 transition-colors hover:bg-green-50 hover:text-green-700"
+>
+  <Heart size={22} />
+
+  {wishlistCount > 0 && (
+    <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-green-600 px-1 text-xs font-bold text-white">
+      {wishlistCount}
+    </span>
+  )}
+</Link>
   )}
 
   {cartLink}

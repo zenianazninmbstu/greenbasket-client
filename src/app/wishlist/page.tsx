@@ -125,6 +125,7 @@ export default function WishlistPage() {
       }
 
       setProducts(data.products || []);
+      window.dispatchEvent(new Event("greenbasket-update"));
       toast.success("Removed from wishlist");
     } catch (error) {
       console.error("Remove wishlist error:", error);
