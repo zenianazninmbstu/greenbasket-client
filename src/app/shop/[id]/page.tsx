@@ -87,6 +87,7 @@ export default function ProductDetailsPage({
     null
   );
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -296,10 +297,7 @@ export default function ProductDetailsPage({
       return;
     }
 
-    if (!window.confirm("Are you sure you want to delete this review?")) {
-      return;
-    }
-
+   
     try {
       const response = await fetch(
         `${API_URL}/reviews/${reviewId}`,
@@ -318,6 +316,7 @@ export default function ProductDetailsPage({
       }
 
       toast.success("Review deleted successfully!");
+      setReviewToDelete(null);
 
       if (editingReviewId === reviewId) {
         setEditingReviewId(null);
@@ -797,7 +796,7 @@ export default function ProductDetailsPage({
                           </button>
 
                           <button
-                            onClick={() => handleDeleteReview(review._id)}
+                            onClick={() => setReviewToDelete(review._id)}
                             className="flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700"
                           >
                             <Trash2 size={14} />
@@ -811,6 +810,43 @@ export default function ProductDetailsPage({
               </div>
             )}
           </div>
+
+{`{reviewToDelete && (
+  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
+    <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
+        <Trash2 size={30} className="text-red-500" />
+      </div>
+
+      <h3 className="mt-5 text-center text-xl font-bold text-gray-900">
+        Delete Review?
+      </h3>
+
+      <p className="mt-3 text-center text-sm leading-6 text-gray-500">
+        Are you sure you want to delete this review?
+        This action cannot be undone.
+      </p>
+
+      <div className="mt-7 flex gap-3">
+        <button
+          type="button"
+          onClick={() => setReviewToDelete(null)}
+          className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleDeleteReview(reviewToDelete)}
+          className="flex-1 rounded-xl bg-red-500 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-600"
+        >
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
+)}`}
         </section>
       </div>
     </main>
