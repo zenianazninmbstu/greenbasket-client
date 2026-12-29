@@ -327,7 +327,7 @@ npm start
 
 ### Frontend Repository
 
-
+```text
 greenbasket-client/
 ├── public/
 ├── src/
@@ -344,7 +344,6 @@ greenbasket-client/
 ├── package-lock.json
 └── README.md
 
-
 ### Backend Repository
 
 
@@ -360,8 +359,6 @@ greenbasket-server/
 ├── package.json
 ├── package-lock.json
 └── README.md
-
-
 ---
 
 ## 🔐 Security
