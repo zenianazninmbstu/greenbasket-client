@@ -291,7 +291,7 @@ export default function ManagerDashboard() {
 
       {/* Manager Sidebar */}
       <aside
-        className={`fixed left-0 top-20 bottom-0 z-40 flex h-[calc(100dvh-5rem)] w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:translate-x-0 ${
+        className={`absolute left-0 top-0 bottom-0 z-40 flex h-full w-72 flex-col overflow-y-auto bg-[#123d2b] text-white shadow-xl transition-transform duration-300 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
