@@ -145,13 +145,13 @@ export default function AIAssistantPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F5F8F3] px-3 py-6 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-5xl">
+    <main className="min-h-[calc(100dvh-5rem)] w-full overflow-x-hidden bg-[#F5F8F3] px-3 py-4 sm:px-5 sm:py-7 md:px-6 md:py-8 lg:py-10">
+      <div className="mx-auto w-full max-w-5xl">
         {/* Header */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition hover:text-green-700"
+            className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-gray-600 transition hover:text-green-700"
           >
             <ArrowLeft size={18} />
             Back to Home
@@ -159,82 +159,84 @@ export default function AIAssistantPage() {
 
           <button
             onClick={clearChat}
-            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-600 transition hover:border-red-200 hover:text-red-600"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-600 transition hover:border-red-200 hover:text-red-600 sm:px-4 sm:text-sm"
           >
-            <Trash2 size={16} />
+            <Trash2 size={15} />
             Clear Chat
           </button>
         </div>
 
         {/* Chat Container */}
-        <div className="overflow-hidden rounded-3xl border border-green-100 bg-white shadow-xl shadow-green-900/5">
+        <div className="w-full overflow-hidden rounded-2xl border border-green-100 bg-white shadow-xl shadow-green-900/5 sm:rounded-3xl">
           {/* Assistant Header */}
-          <div className="bg-gradient-to-r from-[#174C35] to-[#236B45] px-5 py-6 text-white sm:px-8">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                <Bot size={32} />
+          <div className="bg-gradient-to-r from-[#174C35] to-[#236B45] px-4 py-5 text-white sm:px-6 sm:py-6 md:px-8">
+            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 sm:h-14 sm:w-14 sm:rounded-2xl">
+                <Bot size={26} className="sm:hidden" />
+                <Bot size={32} className="hidden sm:block" />
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl font-extrabold sm:text-2xl">
+                  <h1 className="text-lg font-extrabold sm:text-2xl">
                     GreenBasket AI
                   </h1>
-                  <span className="rounded-full bg-lime-300/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-lime-200">
+
+                  <span className="rounded-full bg-lime-300/20 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-lime-200 sm:px-2.5 sm:text-[10px]">
                     Smart Assistant
                   </span>
                 </div>
 
-                <p className="mt-1 text-sm text-green-100">
+                <p className="mt-1 text-xs leading-5 text-green-100 sm:text-sm">
                   Your personal grocery shopping companion
                 </p>
 
-                <div className="mt-2 flex items-center gap-2 text-xs text-green-100/90">
+                <div className="mt-2 flex items-center gap-2 text-[11px] text-green-100/90 sm:text-xs">
                   <span className="h-2 w-2 rounded-full bg-lime-300" />
                   Ready to help you
                 </div>
               </div>
 
               <Sparkles
-                size={28}
-                className="hidden text-lime-200 sm:block"
+                size={26}
+                className="hidden shrink-0 text-lime-200 sm:block"
               />
             </div>
           </div>
 
           {/* Chat Messages */}
-          <div className="h-[480px] space-y-6 overflow-y-auto bg-[#FCFDFC] p-4 sm:h-[540px] sm:p-7">
+          <div className="h-[55dvh] min-h-[320px] max-h-[560px] space-y-4 overflow-y-auto overscroll-contain bg-[#FCFDFC] p-3 sm:h-[540px] sm:space-y-6 sm:p-5 md:p-7">
             {messages.map((message) => (
               <div
                 key={message.id}
-                className={`flex items-start gap-3 ${
+                className={`flex min-w-0 items-start gap-2 sm:gap-3 ${
                   message.role === "user"
                     ? "flex-row-reverse"
                     : "flex-row"
                 }`}
               >
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 sm:rounded-xl ${
                     message.role === "assistant"
                       ? "bg-green-100 text-green-800"
                       : "bg-[#174C35] text-white"
                   }`}
                 >
                   {message.role === "assistant" ? (
-                    <Bot size={19} />
+                    <Bot size={18} />
                   ) : (
-                    <User size={19} />
+                    <User size={18} />
                   )}
                 </div>
 
                 <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 sm:max-w-[75%] ${
+                  className={`min-w-0 max-w-[calc(100%-2.5rem)] overflow-hidden rounded-2xl px-3 py-2.5 text-sm leading-6 sm:max-w-[75%] sm:px-4 sm:py-3 sm:leading-7 ${
                     message.role === "assistant"
                       ? "rounded-tl-sm border border-green-100 bg-white text-gray-700 shadow-sm"
                       : "rounded-tr-sm bg-[#174C35] text-white"
                   }`}
                 >
-                  <p className="whitespace-pre-wrap break-words">
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
                     {message.content}
                   </p>
                 </div>
@@ -242,17 +244,17 @@ export default function AIAssistantPage() {
             ))}
 
             {isLoading && (
-              <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-green-100 text-green-800">
-                  <Bot size={19} />
+              <div className="flex items-start gap-2 sm:gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-green-100 text-green-800 sm:h-9 sm:w-9 sm:rounded-xl">
+                  <Bot size={18} />
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-green-100 bg-white px-4 py-4 shadow-sm">
+                <div className="flex min-w-0 items-center gap-2 rounded-2xl rounded-tl-sm border border-green-100 bg-white px-3 py-3 shadow-sm sm:gap-3 sm:px-4">
                   <Loader2
-                    size={18}
-                    className="animate-spin text-green-700"
+                    size={17}
+                    className="shrink-0 animate-spin text-green-700"
                   />
-                  <span className="text-sm text-gray-500">
+                  <span className="text-xs text-gray-500 sm:text-sm">
                     GreenBasket AI is thinking...
                   </span>
                 </div>
@@ -264,7 +266,7 @@ export default function AIAssistantPage() {
 
           {/* Suggestions */}
           {messages.length === 1 && (
-            <div className="border-t border-gray-100 bg-white px-4 py-5 sm:px-7">
+            <div className="border-t border-gray-100 bg-white px-3 py-4 sm:px-5 sm:py-5 md:px-7">
               <div className="mb-3 flex items-center gap-2">
                 <Sparkles size={17} className="text-green-700" />
                 <h2 className="text-sm font-bold text-gray-800">
@@ -272,13 +274,13 @@ export default function AIAssistantPage() {
                 </h2>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {suggestions.map((suggestion) => (
                   <button
                     key={suggestion}
                     onClick={() => sendMessage(suggestion)}
                     disabled={isLoading}
-                    className="rounded-xl border border-green-100 bg-green-50 px-3 py-2 text-left text-xs font-medium text-green-800 transition hover:border-green-300 hover:bg-green-100 disabled:opacity-50 sm:text-sm"
+                    className="min-h-11 rounded-xl border border-green-100 bg-green-50 px-3 py-2.5 text-left text-xs font-medium leading-5 text-green-800 transition hover:border-green-300 hover:bg-green-100 disabled:opacity-50 sm:text-sm"
                   >
                     {suggestion}
                   </button>
@@ -288,17 +290,17 @@ export default function AIAssistantPage() {
           )}
 
           {/* Input Area */}
-          <div className="border-t border-gray-100 bg-white p-4 sm:p-6">
+          <div className="border-t border-gray-100 bg-white p-3 sm:p-5 md:p-6">
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 sendMessage();
               }}
-              className="flex items-end gap-2 sm:gap-3"
+              className="flex min-w-0 items-end gap-2 sm:gap-3"
             >
-              <div className="flex min-h-12 flex-1 items-center rounded-2xl border border-gray-200 bg-gray-50 px-3 transition focus-within:border-green-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-green-100 sm:px-4">
+              <div className="flex min-h-11 min-w-0 flex-1 items-center rounded-xl border border-gray-200 bg-gray-50 px-2.5 transition focus-within:border-green-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-green-100 sm:min-h-12 sm:rounded-2xl sm:px-4">
                 <MessageCircle
-                  size={19}
+                  size={18}
                   className="mr-2 shrink-0 text-gray-400"
                 />
 
@@ -306,10 +308,7 @@ export default function AIAssistantPage() {
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   onKeyDown={(event) => {
-                    if (
-                      event.key === "Enter" &&
-                      !event.shiftKey
-                    ) {
+                    if (event.key === "Enter" && !event.shiftKey) {
                       event.preventDefault();
                       sendMessage();
                     }
@@ -318,7 +317,7 @@ export default function AIAssistantPage() {
                   rows={1}
                   maxLength={1000}
                   disabled={isLoading}
-                  className="max-h-28 min-h-10 flex-1 resize-none bg-transparent py-3 text-sm text-gray-800 outline-none placeholder:text-gray-400 disabled:opacity-60"
+                  className="max-h-28 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-sm text-gray-800 outline-none placeholder:text-gray-400 disabled:opacity-60 sm:min-h-10 sm:py-3"
                 />
               </div>
 
@@ -326,17 +325,17 @@ export default function AIAssistantPage() {
                 type="submit"
                 disabled={!input.trim() || isLoading}
                 aria-label="Send message"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-700 text-white shadow-lg shadow-green-700/20 transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-700 text-white shadow-lg shadow-green-700/20 transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-40 sm:h-12 sm:w-12 sm:rounded-2xl"
               >
                 {isLoading ? (
-                  <Loader2 size={20} className="animate-spin" />
+                  <Loader2 size={19} className="animate-spin" />
                 ) : (
-                  <Send size={20} />
+                  <Send size={19} />
                 )}
               </button>
             </form>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-gray-400 sm:text-[11px]">
               <span className="flex items-center gap-1">
                 <Leaf size={13} className="text-green-600" />
                 Powered by Google Gemini
@@ -348,8 +347,8 @@ export default function AIAssistantPage() {
         </div>
 
         {/* Footer */}
-        <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-gray-400">
-          <ShoppingBasket size={15} />
+        <div className="mx-auto mt-4 flex max-w-2xl items-start justify-center gap-2 px-1 text-center text-[11px] leading-5 text-gray-400 sm:mt-5 sm:text-xs">
+          <ShoppingBasket size={15} className="mt-0.5 shrink-0" />
           <p>
             GreenBasket AI can make mistakes. Always verify product
             availability and prices before ordering.

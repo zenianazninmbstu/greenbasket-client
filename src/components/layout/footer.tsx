@@ -24,8 +24,8 @@ const supportLinks = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#102F23] text-white">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+    <footer className="relative z-0 w-full min-w-0 shrink-0 overflow-x-clip bg-[#102F23] text-white">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
           {/* Brand Information */}
           <div>
