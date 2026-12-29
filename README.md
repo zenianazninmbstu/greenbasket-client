@@ -1,105 +1,331 @@
-# 🥬 GreenBasket — Smart Grocery Marketplace
+# 🥬 GreenBasket — Smart Grocery Marketplace & Delivery System
 
-A modern, responsive grocery marketplace that connects customers with grocery stores. Customers can discover products, manage their carts, place orders, and pay online or with Cash on Delivery. Store Managers manage their products, inventory, and orders, while Admins monitor platform activity.
+**Freshness Delivered | Smart Shopping, Convenient Living**
+
+GreenBasket is a modern, responsive grocery marketplace and delivery platform that connects customers with grocery stores. It provides a convenient way to discover grocery products, compare prices, manage shopping carts, place orders, and receive groceries at preferred delivery addresses.
+
+The platform offers dedicated functionalities for three user roles: Customers, Store Managers, and Administrators. Customers can shop online and manage their orders, Store Managers can manage products and inventory, and Administrators can monitor and manage the entire marketplace.
+
+---
 
 ## 🌐 Live Project
 
-- **Live Website:** https://greenbasket-client-omega.vercel.app
-- **Backend API:** https://greenbasket-server-henna.vercel.app
-- **Client Repository:** https://github.com/zenianazninmbstu/greenbasket-client
-- **Server Repository:** https://github.com/zenianazninmbstu/greenbasket-server
+| Resource | URL |
+|---|---|
+| Live Website | https://greenbasket-client-omega.vercel.app |
+| Backend API | https://greenbasket-server-henna.vercel.app |
+| Backend API Base URL | https://greenbasket-server-henna.vercel.app/api |
+| Client Repository | https://github.com/zenianazninmbstu/greenbasket-client |
+| Server Repository | https://github.com/zenianazninmbstu/greenbasket-server |
+
+---
+
+## 🎯 Project Purpose
+
+Traditional grocery shopping can be time-consuming for customers and challenging for grocery store owners. Customers may struggle to find products, compare prices, check availability, and arrange deliveries. Store owners also need an organized system to manage products, inventory, orders, and sales.
+
+GreenBasket addresses these challenges through a centralized online grocery marketplace that makes shopping convenient for customers and daily store operations more efficient for managers.
+
+---
 
 ## ✨ Key Features
 
-### Customer
-- Register and sign in with role-based access.
-- Browse grocery products and view product details.
+### 👤 Customer Features
+
+- Customer registration and secure login.
+- Role-based authentication and authorization.
+- Browse available grocery products.
 - Search, filter, sort, and paginate products.
-- Add products to the cart and update quantities.
+- View detailed product information.
+- Add products to the shopping cart.
+- Update product quantities and manage cart items.
 - Checkout with delivery information.
-- Choose Cash on Delivery or Stripe online payment.
-- View order history and cancel eligible orders.
-- Manage profile information.
-- Ask grocery-related questions using the GreenBasket AI Assistant.
+- Cash on Delivery and Stripe online payment options.
+- View order history and order details.
+- Cancel eligible orders.
+- Manage personal profile information.
+- Grocery-related assistance through the GreenBasket AI Assistant.
 
-### Store Manager
-- View store-specific dashboard statistics.
-- Add products and upload product images.
-- Edit and delete products belonging to the assigned store.
-- Monitor inventory, including low-stock and out-of-stock products.
-- View and manage store orders.
+### 🏪 Store Manager Features
 
-### Admin
-- View platform statistics and revenue.
+- Dedicated Store Manager dashboard.
+- Store-specific statistics and sales overview.
+- Add new grocery products.
+- Upload product images.
+- Edit and delete store products.
+- Manage product prices, stock, and categories.
+- Monitor low-stock and out-of-stock products.
+- View and manage customer orders.
+- Update order statuses.
+
+### 🛡️ Administrator Features
+
+- Dedicated Admin dashboard.
+- Platform-wide statistics and revenue overview.
 - Manage Store Manager accounts.
+- Monitor customer accounts.
+- Monitor stores and grocery products.
+- View and manage platform orders.
 - View and filter payment transactions.
-- Monitor customers, stores, products, and orders.
+- Monitor overall marketplace activities.
 
-### User Experience
-- Responsive layouts for desktop, tablet, and mobile.
-- Loading screens, skeleton loaders, and submission indicators.
-- Custom 404 and application error pages.
+### 🤖 AI Assistant
+
+- Gemini-powered grocery shopping assistant.
+- Grocery-related questions and suggestions.
+- Product-aware recommendations using available marketplace products.
+- Helpful grocery planning assistance.
+
+### 📱 User Experience & Design
+
+- Responsive layouts for mobile, tablet, and desktop.
+- Consistent visual design and professional UI.
+- Interactive components and smooth animations.
+- Loading indicators and skeleton loaders.
+- Toast notifications using Sonner.
 - Helpful empty states and API error messages.
-- Animated interactions and toast notifications.
+- Custom 404 and application error pages.
+- Responsive dashboards with charts and statistics.
+
+---
+
+## 🔄 How GreenBasket Works
+
+1. Customers register and log in.
+2. Customers explore grocery products.
+3. Customers search for products and add items to their carts.
+4. Customers proceed to checkout and provide delivery information.
+5. The system calculates order totals and applicable delivery charges.
+6. Customers select Cash on Delivery or Stripe online payment.
+7. Successfully placed orders are managed through the Store Manager system.
+8. Store Managers confirm orders, prepare products, and update order statuses.
+9. Customers can view their order history and order information.
+10. Administrators monitor users, stores, products, orders, and transactions.
+
+---
 
 ## 🧰 Technology Stack
 
-- **Framework:** Next.js (App Router)
+### Frontend
+
+- **Framework:** Next.js 16 (App Router)
+- **Library:** React 19
 - **Language:** TypeScript
-- **UI:** React, Tailwind CSS, ShadCN UI
+- **Styling:** Tailwind CSS 4
+- **UI Components:** ShadCN UI / Base UI
 - **Icons:** Lucide React
-- **Animation:** Framer Motion
-- **Forms & Validation:** React Hook Form, Zod
+- **Animations:** Framer Motion
+- **Forms:** React Hook Form
+- **Validation:** Zod
 - **Charts:** Recharts
 - **Notifications:** Sonner
 
-## 🚀 Run Locally
+### Backend
 
-### 1. Clone the repository
+- **Runtime:** Node.js
+- **Framework:** Express 5
+- **Language:** TypeScript
+- **Database:** MongoDB
+- **ODM:** Mongoose
+- **Authentication:** JSON Web Token (JWT)
+- **Password Security:** bcryptjs
+- **Image Storage:** Cloudinary
+- **File Uploads:** Multer
+- **Online Payments:** Stripe
+- **AI Integration:** Google Gemini API
+- **Environment Configuration:** dotenv
 
+### Deployment
 
+- **Frontend Hosting:** Vercel
+- **Backend Hosting:** Vercel
+- **Database Hosting:** MongoDB Atlas
+- **Image Hosting:** Cloudinary
+
+---
+
+## 📦 NPM Packages Used
+
+### Frontend Dependencies
+
+| Package | Purpose |
+|---|---|
+| `next` | React framework and routing |
+| `react` | UI development |
+| `react-dom` | React DOM rendering |
+| `@base-ui/react` | UI components |
+| `shadcn` | UI component management |
+| `@react-oauth/google` | Google authentication |
+| `framer-motion` | Animations |
+| `lucide-react` | Icons |
+| `react-hook-form` | Form management |
+| `@hookform/resolvers` | Form validation integration |
+| `zod` | Schema validation |
+| `recharts` | Dashboard charts |
+| `sonner` | Toast notifications |
+| `class-variance-authority` | Component variants |
+| `cn` | Class name utilities |
+| `tw-animate-css` | CSS animations |
+
+### Frontend Development Dependencies
+
+- `typescript`
+- `tailwindcss`
+- `@tailwindcss/postcss`
+- `@tailwindcss/turbopack`
+- `@types/node`
+- `@types/react`
+- `@types/react-dom`
+- `babel-plugin-react-compiler`
+- `eslint`
+- `eslint-config-next`
+
+### Backend Dependencies
+
+| Package | Purpose |
+|---|---|
+| `express` | Backend API framework |
+| `mongoose` | MongoDB object modeling |
+| `dotenv` | Environment configuration |
+| `bcryptjs` | Password hashing |
+| `jsonwebtoken` | JWT authentication |
+| `cors` | Cross-origin resource sharing |
+| `multer` | File uploads |
+| `cloudinary` | Image storage |
+| `stripe` | Online payment processing |
+| `@google/genai` | Gemini AI integration |
+| `google-auth-library` | Google authentication |
+
+### Backend Development Dependencies
+
+- `typescript`
+- `tsx`
+- `@types/bcryptjs`
+- `@types/cors`
+- `@types/express`
+- `@types/jsonwebtoken`
+- `@types/multer`
+- `@types/node`
+
+---
+
+## 🚀 Installation & Local Setup
+
+GreenBasket contains two separate repositories: a frontend client and a backend server.
+
+### Prerequisites
+
+- Node.js
+- npm
+- MongoDB database
+- Git
+
+### 1. Clone the Frontend Repository
+
+```bash
 git clone https://github.com/zenianazninmbstu/greenbasket-client.git
 cd greenbasket-client
+```
 
+### 2. Install Frontend Dependencies
 
-### 2. Install dependencies
-
-
+```bash
 npm install
+```
 
+### 3. Configure Frontend Environment Variables
 
-### 3. Configure environment variables
+Create a `.env.local` file in the frontend project root.
 
-Create a `.env.local` file in the project root:
+For local development:
 
-
+```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_client_id
+```
 
+For the deployed backend, use:
 
-Use the deployed API URL when connecting to the production backend:
-
-
+```env
 NEXT_PUBLIC_API_URL=https://greenbasket-server-henna.vercel.app/api
+```
 
+Only public configuration values should be exposed through `NEXT_PUBLIC_` variables.
 
-Add any additional public configuration required by the authentication setup. Never place private API keys, database credentials, Stripe secret keys, or Gemini API keys in client-side environment variables.
+Never store database credentials, Stripe secret keys, Gemini API keys, JWT secrets, or other private credentials in frontend environment variables.
 
-### 4. Start the development server
+### 4. Start the Frontend Development Server
 
-
+```bash
 npm run dev
+```
 
+Open the application:
 
-Open [http://localhost:3000](http://localhost:3000).
+http://localhost:3000
 
-### 5. Create a production build
+### 5. Clone the Backend Repository
+
+Open another terminal:
+
+```bash
+git clone https://github.com/zenianazninmbstu/greenbasket-server.git
+cd greenbasket-server
+```
+
+### 6. Install Backend Dependencies
+
+```bash
+npm install
+```
+
+### 7. Configure Backend Environment Variables
+
+Create a `.env` file in the backend project root.
+
+Configure the environment variables required by the backend, including:
+
+- MongoDB connection credentials.
+- JWT authentication secret.
+- Cloudinary credentials.
+- Stripe secret and webhook configuration.
+- Google Gemini API key.
+- Google authentication configuration.
+- Server port and CORS settings.
+
+Use the actual variable names expected by the backend source code. Never commit the real `.env` file to GitHub.
+
+### 8. Start the Backend Development Server
+
+```bash
+npm run dev
+```
+
+The local backend API runs at:
+
+http://localhost:5000
+
+### 9. Production Build
+
+**Frontend:**
 
 ```bash
 npm run build
-npm run start
+npm start
 ```
 
+**Backend:**
+
+```bash
+npm run build
+npm start
+```
+
+---
+
 ## 📁 Project Structure
+
+### Frontend Repository
 
 
 greenbasket-client/
@@ -114,22 +340,63 @@ greenbasket-client/
 │   │   └── ...
 │   ├── components/
 │   └── lib/
-├── .env.local
 ├── package.json
+├── package-lock.json
 └── README.md
 
 
-## 🔐 Security Notes
+### Backend Repository
 
-- Configure environment variables in your deployment platform.
-- Keep private keys and tokens on the server only.
-- Do not commit `.env.local` or other secret files.
-- The backend is responsible for authentication, authorization, payment verification, and protected data operations.
 
-## 🔗 Related Project
+greenbasket-server/
+├── src/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── scripts/
+│   └── server.ts
+├── package.json
+├── package-lock.json
+└── README.md
 
-The GreenBasket backend is maintained in the [greenbasket-server](https://github.com/zenianazninmbstu/greenbasket-server) repository.
 
 ---
 
-**GreenBasket — Fresh groceries, convenient shopping.**
+## 🔐 Security
+
+- Environment variables are used for sensitive configuration.
+- MongoDB credentials are kept on the backend.
+- Passwords are hashed using bcryptjs.
+- JWT is used for authentication.
+- Role-based authorization protects restricted operations.
+- Private API keys and payment credentials are not exposed to the frontend.
+- Stripe payment verification is handled by the backend.
+- Secret environment files must not be committed to GitHub.
+
+---
+
+## 🌱 Project Originality
+
+GreenBasket is developed as a dedicated grocery marketplace and delivery management platform, with role-specific dashboards, grocery inventory management, online ordering, payment integration, and AI-assisted shopping functionality.
+
+The application combines customer shopping features with store operations and platform administration in one integrated system.
+
+---
+
+## 🔗 Related Repository
+
+The backend API is maintained separately:
+
+[GreenBasket Server Repository](https://github.com/zenianazninmbstu/greenbasket-server)
+
+---
+
+## 👩‍💻 Developer
+
+**GitHub:** [zenianazninmbstu](https://github.com/zenianazninmbstu)
+
+---
+
+**GreenBasket — Fresh Groceries, Convenient Shopping.** 🥬
