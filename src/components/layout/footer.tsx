@@ -2,8 +2,6 @@
 import Link from "next/link";
 import {
   ShoppingBasket,
-  Globe,
-  Camera,
   Mail,
   Phone,
   MapPin,
@@ -29,6 +27,7 @@ export default function Footer() {
     <footer className="bg-[#102F23] text-white">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 sm:pt-16 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          {/* Brand Information */}
           <div>
             <Link href="/" className="inline-flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D8F36A] text-green-950">
@@ -49,7 +48,9 @@ export default function Footer() {
               vegetables, and everyday essentials with convenience.
             </p>
 
+            {/* Social Media */}
             <div className="mt-6 flex items-center gap-3">
+              {/* Facebook */}
               <a
                 href="https://facebook.com"
                 target="_blank"
@@ -57,9 +58,18 @@ export default function Footer() {
                 aria-label="Facebook"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
               >
-                <Globe size={18} />
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.34-.14-2.55-.14-2.52 0-4.24 1.54-4.24 4.37V9.6H7.15v3.2H10V21z" />
+                </svg>
               </a>
 
+              {/* Instagram */}
               <a
                 href="https://instagram.com"
                 target="_blank"
@@ -67,9 +77,30 @@ export default function Footer() {
                 aria-label="Instagram"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-[#D8F36A] hover:text-green-950"
               >
-                <Camera size={18} />
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle
+                    cx="17.5"
+                    cy="6.5"
+                    r="1"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
               </a>
 
+              {/* X */}
               <a
                 href="https://x.com"
                 target="_blank"
@@ -90,6 +121,7 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* Quick Links */}
           <div>
             <h3 className="text-lg font-bold">Quick Links</h3>
             <div className="mt-5 flex flex-col gap-3">
@@ -106,6 +138,7 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* Customer Support */}
           <div>
             <h3 className="text-lg font-bold">Customer Support</h3>
             <div className="mt-5 flex flex-col gap-3">
@@ -122,6 +155,7 @@ export default function Footer() {
             </div>
           </div>
 
+          {/* Contact Information */}
           <div>
             <h3 className="text-lg font-bold">Get In Touch</h3>
 
@@ -158,6 +192,7 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* Bottom Footer */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
           <p className="text-xs leading-6 text-green-100/60 sm:text-sm">
             © {new Date().getFullYear()} GreenBasket. All rights reserved.
