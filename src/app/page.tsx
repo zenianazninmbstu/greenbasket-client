@@ -207,17 +207,25 @@ const slideVariants = {
   enter: (direction: number) => ({
     x: direction > 0 ? "100%" : "-100%",
     opacity: 1,
+    scale: 1.08,
   }),
-  center: {
-    x: "0%",
-    opacity: 1,
+ center: {
+  x: "0%",
+  opacity: 1,
+  scale: 1.06,
+  transition: {
+    scale: {
+      duration: 5,
+      ease: "easeInOut",
+    },
   },
+},
   exit: (direction: number) => ({
     x: direction > 0 ? "-100%" : "100%",
     opacity: 1,
+    scale: 1.06,
   }),
 };
-
 const previousSlide = () => {
   setDirection(-1);
   setActiveSlide(
@@ -230,7 +238,7 @@ const previousSlide = () => {
 {/* Hero Section */}
 <section className="relative w-full overflow-hidden pt-0">
   <div
-    className="relative min-h-[480px] w-full overflow-hidden rounded-none bg-green-950 sm:min-h-[560px] lg:min-h-[650px]"
+    className="relative h-[432px] w-full overflow-hidden rounded-none bg-green-950"
     aria-roledescription="carousel"
     aria-label="GreenBasket grocery highlights"
   >
@@ -243,13 +251,17 @@ const previousSlide = () => {
         initial="enter"
         animate="center"
         exit="exit"
-        transition={{
-          x: {
-            duration: 0.8,
-            ease: [0.22, 1, 0.36, 1],
-          },
-          opacity: { duration: 0.8 },
-        }}
+transition={{
+  x: {
+    duration: 0.9,
+    ease: [0.22, 1, 0.36, 1],
+  },
+  scale: {
+    duration: 5,
+    ease: "easeInOut",
+  },
+  opacity: { duration: 0.8 },
+}}
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: `url("${currentSlide.image}")`,
@@ -262,7 +274,7 @@ const previousSlide = () => {
     <div className="absolute inset-0 bg-gradient-to-t from-[#062719]/60 via-transparent to-transparent" />
 
     {/* Content */}
-    <div className="relative z-10 flex min-h-[480px] items-center px-5 py-20 sm:min-h-[560px] sm:px-12 lg:min-h-[650px] lg:px-20 xl:px-28">
+    <div className="relative z-10 flex h-[432px] items-center px-5 py-12 sm:px-10 lg:px-16 xl:px-24">
       <AnimatePresence mode="wait">
         <motion.div
           key={activeSlide}
@@ -277,7 +289,7 @@ const previousSlide = () => {
             {currentSlide.tag}
           </span>
 
-          <h1 className="mt-7 whitespace-pre-line text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-7xl">
+          <h1 className="mt-5 whitespace-pre-line text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
             {currentSlide.title}
           </h1>
 
