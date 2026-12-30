@@ -541,9 +541,47 @@ transition={{ duration: 0.45 }}
             {currentSlide.tag}
           </span>
 
-          <h1 className="mt-5 whitespace-pre-line text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
-            {currentSlide.title}
-          </h1>
+
+
+<h1 className="mt-5 whitespace-pre-line text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
+ {currentSlide.title.split("\n").map((line, index) => {
+  const highlightedText =
+    activeSlide === 0 && index === 1
+      ? "Happy"
+      : activeSlide === 1 && index === 0
+        ? "Fresh"
+        : activeSlide === 2 && index === 1
+          ? "Shop Smarter"
+          : "";
+
+  if (!highlightedText) {
+    return (
+      <span key={index} className="block">
+        {line}
+      </span>
+    );
+  }
+
+  const parts = line.split(highlightedText);
+
+  return (
+    <span key={index} className="block">
+      {parts.map((part, partIndex) => (
+        <span key={partIndex}>
+          {part}
+          {partIndex < parts.length - 1 && (
+            <span className="text-[#B9E4A5]">
+              {highlightedText}
+            </span>
+          )}
+        </span>
+      ))}
+    </span>
+  );
+})}
+</h1>
+
+
 
           <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/95 sm:text-base sm:leading-8">
             {currentSlide.description}

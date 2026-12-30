@@ -2,6 +2,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { getCartStorageKey } from "@/lib/cart";
 import Link from "next/link";
 import {
@@ -23,6 +24,12 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://greenbasket-server-henna.vercel.app/api";
 
+type ProductStore = {
+  _id?: string;
+  name?: string;
+  storeName?: string;
+};
+
 type Product = {
   _id: string;
   name: string;
@@ -33,7 +40,7 @@ type Product = {
   stock: number;
   unit: string;
   image: string;
-  store: string;
+  store: ProductStore | string;
 };
 
 type CartItem = {
@@ -69,6 +76,9 @@ export default function ProductDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const router = useRouter();
+
+  const [authChecked, setAuthChecked] = useState(false);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -89,7 +99,24 @@ export default function ProductDetailsPage({
   const [submittingReview, setSubmittingReview] = useState(false);
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null);
 
+  // Check authentication before loading product details.
   useEffect(() => {
+    const token = localStorage.getItem("greenbasket-token");
+
+    if (!token) {
+      router.replace(
+        `/login?redirect=${encodeURIComponent(`/shop/${id}`)}`
+      );
+      return;
+    }
+
+    setAuthChecked(true);
+  }, [id, router]);
+
+  // Fetch product details after authentication.
+  useEffect(() => {
+    if (!authChecked) return;
+
     const fetchProduct = async () => {
       try {
         setLoading(true);
@@ -122,7 +149,7 @@ export default function ProductDetailsPage({
     };
 
     fetchProduct();
-  }, [id]);
+  }, [id, authChecked]);
 
   // Load logged-in customer information.
   useEffect(() => {
@@ -170,6 +197,7 @@ export default function ProductDetailsPage({
     fetchReviews();
   }, [id]);
 
+  // Add product to cart.
   const handleAddToCart = () => {
     if (!product || product.stock <= 0) {
       toast.error("This product is unavailable.");
@@ -199,7 +227,12 @@ export default function ProductDetailsPage({
           id: product._id,
           name: product.name,
           category: product.category,
-          store: "GreenBasket Store",
+          store:
+            typeof product.store === "object" && product.store
+              ? product.store.storeName ||
+                product.store.name ||
+                "GreenBasket Store"
+              : "GreenBasket Store",
           unit: product.unit,
           price: product.price,
           image: product.image,
@@ -208,6 +241,7 @@ export default function ProductDetailsPage({
       }
 
       localStorage.setItem(cartKey, JSON.stringify(cart));
+
       window.dispatchEvent(new Event("greenbasket-update"));
 
       toast.success(`${product.name} added to cart!`);
@@ -224,6 +258,11 @@ export default function ProductDetailsPage({
 
     if (!token) {
       toast.error("Please login to write a review.");
+      return;
+    }
+
+    if (rating < 1 || rating > 5) {
+      toast.error("Please select a rating.");
       return;
     }
 
@@ -297,7 +336,6 @@ export default function ProductDetailsPage({
       return;
     }
 
-   
     try {
       const response = await fetch(
         `${API_URL}/reviews/${reviewId}`,
@@ -321,7 +359,7 @@ export default function ProductDetailsPage({
       if (editingReviewId === reviewId) {
         setEditingReviewId(null);
         setComment("");
-        setRating(5);
+        setRating(0);
       }
 
       await fetchReviews();
@@ -332,7 +370,8 @@ export default function ProductDetailsPage({
     }
   };
 
-  if (loading) {
+  // Wait until authentication check is complete.
+  if (!authChecked || loading) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-[#F8FAF7] px-4">
         <div className="text-center">
@@ -369,6 +408,14 @@ export default function ProductDetailsPage({
       </main>
     );
   }
+
+  // Get actual store information.
+  const storeName =
+    typeof product.store === "object" && product.store
+      ? product.store.storeName ||
+        product.store.name ||
+        "GreenBasket Store"
+      : "GreenBasket Store";
 
   const oldPrice = product.originalPrice || 0;
 
@@ -420,7 +467,7 @@ export default function ProductDetailsPage({
             <p className="mt-3 text-sm text-gray-500">
               Sold by{" "}
               <span className="font-semibold text-gray-700">
-                GreenBasket Store
+                {storeName}
               </span>
             </p>
 
@@ -453,13 +500,21 @@ export default function ProductDetailsPage({
                   <Star
                     key={star}
                     size={17}
-                    fill={star <= Math.round(averageRating) ? "currentColor" : "none"}
+                    fill={
+                      star <= Math.round(averageRating)
+                        ? "currentColor"
+                        : "none"
+                    }
                   />
                 ))}
               </div>
+
               <span className="text-sm font-semibold text-gray-700">
-                {averageRating > 0 ? averageRating.toFixed(1) : "No ratings"}
+                {averageRating > 0
+                  ? averageRating.toFixed(1)
+                  : "No ratings"}
               </span>
+
               <span className="text-sm text-gray-500">
                 ({totalReviews} reviews)
               </span>
@@ -570,6 +625,7 @@ export default function ProductDetailsPage({
                   Customer Reviews
                 </h2>
               </div>
+
               <p className="mt-2 text-sm text-gray-500">
                 Share your experience with this product.
               </p>
@@ -579,15 +635,21 @@ export default function ProductDetailsPage({
               <p className="text-2xl font-bold text-[#174C3C]">
                 {averageRating.toFixed(1)} / 5
               </p>
+
               <div className="mt-1 flex justify-center text-yellow-500">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star
                     key={star}
                     size={15}
-                    fill={star <= Math.round(averageRating) ? "currentColor" : "none"}
+                    fill={
+                      star <= Math.round(averageRating)
+                        ? "currentColor"
+                        : "none"
+                    }
                   />
                 ))}
               </div>
+
               <p className="mt-1 text-xs text-gray-500">
                 {totalReviews} customer reviews
               </p>
@@ -621,31 +683,28 @@ export default function ProductDetailsPage({
                 </label>
 
                 <div className="mt-3 flex items-center gap-3">
-  {[1, 2, 3, 4, 5].map((star) => (
-    <button
-      key={star}
-      type="button"
-      onClick={() => {
-        setRating(star);
-        console.log("Selected Rating:", star);
-      }}
-      aria-label={`Rate ${star} stars`}
-      aria-pressed={rating === star}
-      className="cursor-pointer rounded-md p-1 transition-transform hover:scale-125 focus:outline-none focus:ring-2 focus:ring-green-500"
-    >
-      <Star
-        size={32}
-        strokeWidth={2}
-        fill={star <= rating ? "#EAB308" : "transparent"}
-        color={star <= rating ? "#EAB308" : "#9CA3AF"}
-      />
-    </button>
-  ))}
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      aria-label={`Rate ${star} stars`}
+                      aria-pressed={rating === star}
+                      className="cursor-pointer rounded-md p-1 transition-transform hover:scale-125 focus:outline-none focus:ring-2 focus:ring-green-500"
+                    >
+                      <Star
+                        size={32}
+                        strokeWidth={2}
+                        fill={star <= rating ? "#EAB308" : "transparent"}
+                        color={star <= rating ? "#EAB308" : "#9CA3AF"}
+                      />
+                    </button>
+                  ))}
 
-  <span className="ml-2 text-sm font-bold text-gray-700">
-    {rating}/5
-  </span>
-</div>
+                  <span className="ml-2 text-sm font-bold text-gray-700">
+                    {rating}/5
+                  </span>
+                </div>
 
                 <label
                   htmlFor="review-comment"
@@ -679,6 +738,7 @@ export default function ProductDetailsPage({
                     {submittingReview && (
                       <Loader2 size={17} className="animate-spin" />
                     )}
+
                     {editingReviewId ? "Update Review" : "Submit Review"}
                   </button>
 
@@ -688,7 +748,7 @@ export default function ProductDetailsPage({
                       onClick={() => {
                         setEditingReviewId(null);
                         setComment("");
-                        setRating(5);
+                        setRating(0);
                       }}
                       className="rounded-xl border border-gray-300 px-6 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-100"
                     >
@@ -716,9 +776,11 @@ export default function ProductDetailsPage({
                   size={35}
                   className="mx-auto text-gray-300"
                 />
+
                 <p className="mt-3 font-semibold text-gray-700">
                   No reviews yet
                 </p>
+
                 <p className="mt-1 text-sm text-gray-500">
                   Be the first customer to review this product!
                 </p>
@@ -753,6 +815,7 @@ export default function ProductDetailsPage({
                             <p className="font-semibold text-gray-800">
                               {reviewUser?.name || "Customer"}
                             </p>
+
                             <p className="text-xs text-gray-400">
                               {new Date(review.createdAt).toLocaleDateString(
                                 "en-BD",
@@ -811,6 +874,7 @@ export default function ProductDetailsPage({
             )}
           </div>
 
+          {/* Delete Review Confirmation */}
           {reviewToDelete && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
               <div className="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl">

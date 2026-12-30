@@ -12,15 +12,36 @@ import {
   ShoppingBasket,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+
 import { GoogleLogin } from "@react-oauth/google";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://greenbasket-server-henna.vercel.app/api";
 
+  const getPostLoginPath = (role: string) => {
+  const redirect = new URLSearchParams(window.location.search).get(
+    "redirect"
+  );
+
+  // Allow only safe internal paths
+  if (
+    redirect &&
+    redirect.startsWith("/") &&
+    !redirect.startsWith("//")
+  ) {
+
+    return redirect;
+  }
+
+  if (role === "admin") return "/dashboard/admin";
+  if (role === "store_manager") return "/dashboard/manager";
+
+  return "/dashboard/customer";
+};
+
 export default function LoginForm() {
-  const router = useRouter();
+  
 
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -60,15 +81,7 @@ export default function LoginForm() {
 
      toast.success("Login successful!");
 
-const userRole = data.user.role;
-
-if (userRole === "admin") {
-  window.location.href = "/dashboard/admin";
-} else if (userRole === "store_manager") {
-  window.location.href = "/dashboard/manager";
-} else {
-  window.location.href = "/dashboard/customer";
-}
+window.location.href = getPostLoginPath(data.user.role);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Something went wrong"
@@ -101,16 +114,7 @@ if (userRole === "admin") {
 
      toast.success("Google login successful!");
 
-const userRole = data.user.role;
-
-if (userRole === "admin") {
-  window.location.href = "/dashboard/admin";
-} else if (userRole === "store_manager") {
-  window.location.href = "/dashboard/manager";
-} else {
-  window.location.href = "/dashboard/customer";
-}
-
+window.location.href = getPostLoginPath(data.user.role);
 
     } catch (error) {
       toast.error(

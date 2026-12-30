@@ -30,13 +30,14 @@ export default function RegisterForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: "customer",
-  });
+const [formData, setFormData] = useState({
+  name: "",
+  email: "",
+  profileImage: "",
+  password: "",
+  confirmPassword: "",
+  role: "customer",
+});
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -83,29 +84,22 @@ export default function RegisterForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          password: formData.password,
-          role: formData.role,
-        }),
-      });
+ body: JSON.stringify({
+  name: formData.name.trim(),
+  email: formData.email.trim(),
+  profileImage: formData.profileImage.trim(),
+  password: formData.password,
+  role: formData.role,
+}),
+});
 
-      const data = await response.json();
+const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Registration failed.");
       }
 
-      if (data.token) {
-        localStorage.setItem("greenbasket-token", data.token);
-      }
-
-      if (data.user) {
-        localStorage.setItem("greenbasket-user", JSON.stringify(data.user));
-      }
-
-      toast.success("Account created successfully!");
+     toast.success("Account created successfully!")
       router.push("/login");
     } catch (error) {
       toast.error(
@@ -283,6 +277,26 @@ export default function RegisterForm() {
                   />
                 </div>
               </div>
+
+              {/* Photo URL */}
+<div>
+  <label
+    htmlFor="profileImage"
+    className="mb-2 block text-sm font-semibold text-gray-700"
+  >
+    Photo URL
+  </label>
+
+  <input
+    id="profileImage"
+    name="profileImage"
+    type="url"
+    value={formData.profileImage}
+    onChange={handleChange}
+    placeholder="https://example.com/photo.jpg"
+    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+  />
+</div>
 
               {/* Account Role */}
               <div>
