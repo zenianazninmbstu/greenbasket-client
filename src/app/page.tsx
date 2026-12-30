@@ -356,30 +356,30 @@ for (let i = 0; i + 1 < discountedComboProducts.length; i += 2) {
     fetchProducts();
   }, []);
 
-  // Automatically change Combo slides every 5 seconds.
-  useEffect(() => {
-    if (comboSets.length <= 1) return;
+  // Automatically scroll Combo cards every 5 seconds.
+useEffect(() => {
+  if (comboSets.length <= 1) return;
 
-    const timer = setInterval(() => {
-      setActiveComboIndex((current) => {
-        const next = (current + 1) % comboSets.length;
+  const timer = setInterval(() => {
+    setActiveComboIndex((current) => {
+      const next = (current + 1) % comboSets.length;
 
-        const container = comboCarouselRef.current;
-        const card = container?.children[next] as HTMLElement | undefined;
+      const container = comboCarouselRef.current;
+      const card = container?.children[next] as HTMLElement | undefined;
 
-        if (container && card) {
-          container.scrollTo({
-            left: card.offsetLeft - container.offsetLeft,
-            behavior: "smooth",
-          });
-        }
+      if (container && card) {
+        container.scrollTo({
+          left: card.offsetLeft - container.offsetLeft,
+          behavior: "smooth",
+        });
+      }
 
-        return next;
-      });
-    }, 5000);
+      return next;
+    });
+  }, 5000);
 
-    return () => clearInterval(timer);
-  }, [comboSets.length]);
+  return () => clearInterval(timer);
+}, [comboSets.length]);
 
   // Automatically scroll Special Offers carousel.
   useEffect(() => {
@@ -807,15 +807,18 @@ transition={{ duration: 0.45 }}
 )}
               </div>
 
-              <button
+              <motion.button
   type="button"
   disabled={product.stock <= 0}
   onClick={() => handleAddToCart(product)}
-  className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-gray-400 sm:text-sm"
+  whileHover={product.stock > 0 ? { scale: 1.05 } : undefined}
+  whileTap={product.stock > 0 ? { scale: 0.95 } : undefined}
+  transition={{ duration: 0.2 }}
+  className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition-colors hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-gray-400 sm:text-sm"
 >
   <ShoppingCart size={15} />
   {product.stock > 0 ? "Add" : "Out of Stock"}
-</button>
+</motion.button>
             </div>
           </div>
         </motion.article>
@@ -845,6 +848,9 @@ transition={{ duration: 0.45 }}
       </span>
 
       <h2 className="mt-5 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+
+
+
         How GreenBasket Works
       </h2>
 
@@ -857,7 +863,7 @@ transition={{ duration: 0.45 }}
     <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
       {[
         {
-          number: "01",
+          
           title: "Browse Products",
           description:
             "Explore fresh fruits, vegetables and everyday essentials from our collection.",
@@ -867,7 +873,7 @@ transition={{ duration: 0.45 }}
           icon: ShoppingCart,
         },
         {
-          number: "02",
+        
           title: "Place Your Order",
           description:
             "Choose your favourite products, add them to your cart and complete checkout.",
@@ -877,7 +883,7 @@ transition={{ duration: 0.45 }}
           icon: ShieldCheck,
         },
         {
-          number: "03",
+         
           title: "Get Fresh Delivery",
           description:
             "Relax while our delivery service brings your carefully selected groceries to your doorstep.",
@@ -891,7 +897,7 @@ transition={{ duration: 0.45 }}
 
         return (
           <motion.article
-            key={step.number}
+            key={step.title}
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -912,10 +918,7 @@ transition={{ duration: 0.45 }}
 
               <div className="absolute inset-0 bg-gradient-to-t from-green-950/70 via-transparent to-transparent" />
 
-              <span className="absolute left-5 top-5 rounded-full border border-white/30 bg-white/20 px-4 py-2 text-sm font-extrabold text-white backdrop-blur-md">
-                STEP {step.number}
-              </span>
-
+              
               <div className="absolute bottom-5 left-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D8F36A] text-green-950 shadow-lg">
                 <Icon size={24} />
               </div>
@@ -1106,14 +1109,21 @@ transition={{ duration: 0.45 }}
                   </span>
                 </div>
 
-                {/* Shop Now */}
-                <Link
-                  href={`/shop/${product._id}`}
-                  className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#365B0B] px-4 py-3 text-sm font-black text-white transition-all duration-300 hover:bg-green-800 hover:shadow-lg active:scale-95"
-                >
-                  SHOP NOW
-                  <ArrowRight size={17} />
-                </Link>
+              {/* Shop Now */}
+<motion.div
+  whileHover={{ y: -2 }}
+  whileTap={{ scale: 0.97 }}
+  transition={{ duration: 0.2 }}
+  className="mt-5"
+>
+  <Link
+    href={`/shop/${product._id}`}
+    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#365B0B] px-4 py-3 text-sm font-black text-white transition-colors duration-300 hover:bg-green-800 hover:shadow-lg"
+  >
+    SHOP NOW
+    <ArrowRight size={17} />
+  </Link>
+</motion.div>
 
               </div>
             </motion.article>
@@ -1270,7 +1280,7 @@ transition={{ duration: 0.45 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
               whileHover={{ y: -5 }}
-className="group flex w-full min-w-0 shrink-0 basis-full snap-start flex-col overflow-hidden rounded-3xl border border-green-100 bg-[#EEF0DC] p-3 shadow-md transition-all duration-300 hover:border-green-200 hover:shadow-xl sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-4.5rem)/4)]">
+className="group w-full min-w-0 shrink-0 basis-full snap-start overflow-hidden rounded-3xl border border-green-100 bg-[#EEF0DC] p-3 shadow-md transition-all duration-300 hover:border-green-200 hover:shadow-xl sm:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-4.5rem)/4)]">
                 {/* Product Image Area */}
                 <div className="relative h-52 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#FAFCF6] to-[#EDF4E7]">
 

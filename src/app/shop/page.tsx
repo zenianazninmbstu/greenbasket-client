@@ -180,19 +180,28 @@ useEffect(() => {
 }, []);
 
 
+
+
 const filteredProducts = useMemo(() => {
+  const searchTerm = search.trim().toLocaleLowerCase();
+
   let result = products.filter((product) => {
-    const searchTerm = search.toLowerCase();
+    const productName = (product.name || "").toLocaleLowerCase();
+    const productCategory = (product.category || "").toLocaleLowerCase();
+    const productDescription = (product.description || "").toLocaleLowerCase();
+    const productUnit = (product.unit || "").toLocaleLowerCase();
 
     const matchesSearch =
-      product.name.toLowerCase().includes(searchTerm) ||
-      product.category.toLowerCase().includes(searchTerm) ||
-      product.description?.toLowerCase().includes(searchTerm);
+      !searchTerm ||
+      productName.includes(searchTerm) ||
+      productCategory.includes(searchTerm) ||
+      productDescription.includes(searchTerm) ||
+      productUnit.includes(searchTerm);
 
-   const matchesCategory =
-  activeCategory === "All" ||
-  normalizeCategory(product.category) ===
-    normalizeCategory(activeCategory);
+    const matchesCategory =
+      activeCategory === "All" ||
+      normalizeCategory(product.category) ===
+        normalizeCategory(activeCategory);
 
     const matchesMinPrice =
       minPrice === "" || product.price >= Number(minPrice);
@@ -227,6 +236,7 @@ const filteredProducts = useMemo(() => {
   maxPrice,
   inStockOnly,
 ]);
+
 
 const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
 
@@ -335,56 +345,106 @@ const savedCart = localStorage.getItem(cartKey);
 
   return (
     <main className="min-h-screen bg-[#F8FAF7]">
-      <section className="bg-[#174C3C] px-4 py-14 text-white sm:py-20">
-        <div className="mx-auto max-w-7xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl"
-          >
-            <div className="mb-4 flex items-center gap-2 text-sm font-medium text-green-200">
-              <Leaf size={17} />
-              FRESHNESS DELIVERED
-            </div>
+      
+<section className="relative overflow-hidden bg-gradient-to-br from-[#103D30] via-[#174C3C] to-[#0D3328] px-4 py-10 text-white sm:py-14 lg:py-16">
+  <div className="mx-auto grid max-w-7xl items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
 
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Explore Our <span className="text-[#B9E4A5]">Fresh</span> Market
-            </h1>
+    {/* LEFT: Hero Content */}
+    <motion.div
+      initial={{ opacity: 0, x: -25 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.7 }}
+      className="relative z-10"
+    >
+      <div className="mb-4 flex items-center gap-2 text-sm font-bold text-green-200">
+        <Leaf size={18} />
+        FRESHNESS DELIVERED
+      </div>
 
-            <p className="mt-5 max-w-xl text-sm leading-7 text-green-100 sm:text-base">
-              Discover fresh fruits, vegetables, dairy products and everyday
-              essentials at great prices. Quality groceries, delivered with care.
-            </p>
-          </motion.div>
+      <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl xl:text-6xl">
+        Explore Our{" "}
+        <span className="text-[#B9E4A5]">Fresh</span> Market
+      </h1>
 
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1 sm:max-w-xl">
-              <Search
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                size={20}
-              />
-              <input
-                type="text"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search products or categories..."
-                className="h-13 w-full rounded-xl border border-white/20 bg-white px-12 text-sm text-gray-800 outline-none transition focus:ring-4 focus:ring-green-300/30"
-              />
-            </div>
+      <p className="mt-5 max-w-xl text-sm leading-7 text-green-100 sm:text-base">
+        Discover fresh fruits, vegetables, dairy products and everyday
+        essentials at great prices. Quality groceries, delivered with care.
+      </p>
 
-            <Link
-              href="/cart"
-              className="flex h-13 items-center justify-center gap-2 rounded-xl bg-[#C5E8B2] px-6 text-sm font-semibold text-[#174C3C] transition hover:bg-white"
-            >
-              <ShoppingCart size={18} />
-              View Cart
-            </Link>
-          </div>
-        </div>
-      </section>
+     
+{/* Search + Cart */}
+<div className="mt-7 flex flex-col gap-3 sm:flex-row">
+  <form
+    onSubmit={(event) => {
+      event.preventDefault();
+      setCurrentPage(1);
+      document.getElementById("shop-products")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }}
+    className="flex min-w-0 flex-1 gap-2"
+  >
+    <div className="relative min-w-0 flex-1">
+      <Search
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+        size={20}
+      />
+      <input
+        type="search"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search products or categories..."
+        className="h-12 w-full rounded-xl border border-white/20 bg-white px-12 text-sm text-gray-800 outline-none transition focus:ring-4 focus:ring-green-300/30"
+      />
+    </div>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
+    <button
+      type="submit"
+      className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C5E8B2] px-4 text-sm font-bold text-[#174C3C] transition hover:bg-white sm:px-5"
+    >
+      <Search size={18} />
+      <span>Search</span>
+    </button>
+  </form>
+
+  <Link
+    href="/cart"
+    className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-[#174C3C] transition hover:bg-[#C5E8B2]"
+  >
+    <ShoppingCart size={18} />
+    View Cart
+  </Link>
+</div>
+
+    </motion.div>
+
+    {/* RIGHT: Vegetable Basket */}
+    <motion.div
+      initial={{ opacity: 0, x: 30, scale: 0.95 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      transition={{ duration: 0.8 }}
+      className="relative mx-auto flex w-full max-w-md items-center justify-center lg:max-w-none"
+    >
+      <div className="absolute h-64 w-64 rounded-full bg-green-400/10 blur-3xl sm:h-80 sm:w-80" />
+
+      <motion.img
+        src="/images/vegetable-basket.png"
+        alt="Basket full of fresh vegetables"
+        whileHover={{ scale: 1.04, y: -5 }}
+        transition={{ duration: 0.3 }}
+        className="relative z-10 h-56 w-full object-contain sm:h-72 lg:h-[340px] xl:h-[390px]"
+      />
+    </motion.div>
+
+  </div>
+</section>
+
+
+      <section
+  id="shop-products"
+  className="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 sm:py-14"
+>
         <div className="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div>
             <p className="text-sm font-semibold text-[#39815F]">
@@ -617,6 +677,14 @@ const savedCart = localStorage.getItem(cartKey);
                       <ShoppingCart size={17} />
                       {product.stock === 0 ? "Out of Stock" : "Add to Cart"}
                     </button>
+
+                   <Link
+  href={`/shop/${product._id}`}
+  className="mt-2 flex h-11 w-full items-center justify-center rounded-lg border border-[#174C3C] text-sm font-semibold text-[#174C3C] transition hover:bg-[#174C3C] hover:text-white"
+>
+  View Details
+</Link>
+
                   </div>
                 </motion.article>
               );
