@@ -202,12 +202,6 @@ const nextSlide = () => {
   setActiveSlide((previous) => (previous + 1) % slides.length);
 };
 
-const previousSlide = () => {
-  setDirection(-1);
-  setActiveSlide(
-    (previous) => (previous - 1 + slides.length) % slides.length
-  );
-};
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -224,12 +218,12 @@ const slideVariants = {
   }),
 };
 
-  const previousSlide = () => {
-    setActiveSlide(
-      (previous) => (previous - 1 + slides.length) % slides.length
-    );
-  };
-
+const previousSlide = () => {
+  setDirection(-1);
+  setActiveSlide(
+    (previous) => (previous - 1 + slides.length) % slides.length
+  );
+};
   return (
     <div className="overflow-hidden bg-[#FCFDF9] text-gray-800">
      
