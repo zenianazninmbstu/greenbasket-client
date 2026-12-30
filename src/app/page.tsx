@@ -207,23 +207,23 @@ const slideVariants = {
   enter: (direction: number) => ({
     x: direction > 0 ? "100%" : "-100%",
     opacity: 1,
-    scale: 1.08,
+    scale: 1.06,
   }),
- center: {
-  x: "0%",
-  opacity: 1,
-  scale: 1.06,
-  transition: {
-    scale: {
-      duration: 5,
-      ease: "easeInOut",
+  center: {
+    x: "0%",
+    opacity: 1,
+    scale: 1.12,
+    transition: {
+      scale: {
+        duration: 5,
+        ease: "easeInOut",
+      },
     },
   },
-},
   exit: (direction: number) => ({
     x: direction > 0 ? "-100%" : "100%",
     opacity: 1,
-    scale: 1.06,
+    scale: 1,
   }),
 };
 const previousSlide = () => {
