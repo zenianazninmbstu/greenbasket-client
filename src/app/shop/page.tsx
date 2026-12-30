@@ -30,6 +30,33 @@ const categories = [
   "Beverages",
 ];
 
+const normalizeCategory = (value: string) => {
+  const normalized = value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  const aliases: Record<string, string> = {
+    fruit: "freshfruits",
+    fruits: "freshfruits",
+    freshfruit: "freshfruits",
+    freshfruits: "freshfruits",
+
+    vegetable: "vegetables",
+    vegetables: "vegetables",
+
+    dairy: "dairyeggs",
+    eggs: "dairyeggs",
+    dairyeggs: "dairyeggs",
+
+    meat: "meatfish",
+    fish: "meatfish",
+    meatfish: "meatfish",
+
+    bakery: "bakery",
+    beverages: "beverages",
+    drinks: "beverages",
+  };
+
+  return aliases[normalized] || normalized;
+};
 type Product = {
   _id: string;
   name: string;
@@ -135,6 +162,23 @@ const itemsPerPage = 8;
   fetchWishlist();
 }, []);
 
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const categoryParam = params.get("category");
+
+  if (!categoryParam) return;
+
+  const matchedCategory = categories.find(
+    (category) =>
+      category !== "All" &&
+      normalizeCategory(category) === normalizeCategory(categoryParam)
+  );
+
+  if (matchedCategory) {
+    setActiveCategory(matchedCategory);
+  }
+}, []);
+
 
 const filteredProducts = useMemo(() => {
   let result = products.filter((product) => {
@@ -145,9 +189,10 @@ const filteredProducts = useMemo(() => {
       product.category.toLowerCase().includes(searchTerm) ||
       product.description?.toLowerCase().includes(searchTerm);
 
-    const matchesCategory =
-      activeCategory === "All" ||
-      product.category === activeCategory;
+   const matchesCategory =
+  activeCategory === "All" ||
+  normalizeCategory(product.category) ===
+    normalizeCategory(activeCategory);
 
     const matchesMinPrice =
       minPrice === "" || product.price >= Number(minPrice);
