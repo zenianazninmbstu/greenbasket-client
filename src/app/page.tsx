@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getCartStorageKey } from "@/lib/cart";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -27,25 +28,25 @@ const slides = [
       "Discover farm-fresh fruits, vegetables, and everyday essentials delivered right to your doorstep.",
     button: "Shop Now",
     image:
-      "https://images.unsplash.com/photo-1542838132-92c53300491e?w=1600&q=85",
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?w=2000&q=90",
   },
   {
     tag: "HEALTHY FOOD, HEALTHY LIFE",
     title: "Eat Fresh.\nLive Better.",
     description:
       "Choose from our carefully selected collection of fresh and healthy grocery products.",
-    button: "Explore Products",
+    button: "Shop Now",
     image:
-      "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=1600&q=85",
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=2000&q=90",
   },
   {
     tag: "SPECIAL DEALS JUST FOR YOU",
     title: "Save More,\nShop Smarter!",
     description:
       "Enjoy amazing grocery deals and exclusive discounts on your everyday essentials.",
-    button: "Explore Offers",
+    button: "Shop Now",
     image:
-      "https://images.unsplash.com/photo-1543168256-418811576931?w=1600&q=85",
+      "https://images.unsplash.com/photo-1547592180-85f173990554?w=2000&q=90",
   },
 ];
 
@@ -138,42 +139,58 @@ const benefits = [
 
 export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
- const handleAddToCart = (product: (typeof products)[number]) => {
-  const cartKey = getCartStorageKey();
-  const savedCart = localStorage.getItem(cartKey);
-  let cart = [];
 
-  try {
-    cart = savedCart ? JSON.parse(savedCart) : [];
-  } catch {
-    cart = [];
-  }
+  // Automatically change hero slides every 5 seconds.
+  useEffect(() => {
+    const sliderInterval = setInterval(() => {
+      setActiveSlide((previous) => (previous + 1) % slides.length);
+    }, 5000);
 
-  const existingItem = cart.find(
-    (item: { productId?: string | number; _id?: string; id?: string | number }) =>
-      String(item.productId ?? item._id ?? item.id) === String(product.id)
-  );
+    return () => clearInterval(sliderInterval);
+  }, []);
 
-  if (existingItem) {
-    existingItem.quantity += 1;
-  } else {
-    cart.push({
-      productId: product.id,
-      _id: String(product.id),
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      quantity: 1,
-      unit: product.unit,
-      stock: 99,
-    });
-  }
+  const handleAddToCart = (product: (typeof products)[number]) => {
+    const cartKey = getCartStorageKey();
+    const savedCart = localStorage.getItem(cartKey);
+    let cart = [];
 
-  localStorage.setItem(cartKey, JSON.stringify(cart));
-  window.dispatchEvent(new Event("greenbasket-update"));
+    try {
+      cart = savedCart ? JSON.parse(savedCart) : [];
+      if (!Array.isArray(cart)) cart = [];
+    } catch {
+      cart = [];
+    }
 
-  toast.success(`${product.name} added to cart!`);
-};
+    const existingItem = cart.find(
+      (item: {
+        productId?: string | number;
+        _id?: string;
+        id?: string | number;
+      }) =>
+        String(item.productId ?? item._id ?? item.id) ===
+        String(product.id)
+    );
+
+    if (existingItem) {
+      existingItem.quantity += 1;
+    } else {
+      cart.push({
+        productId: product.id,
+        _id: String(product.id),
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        quantity: 1,
+        unit: product.unit,
+        stock: 99,
+      });
+    }
+
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+    window.dispatchEvent(new Event("greenbasket-update"));
+
+    toast.success(`${product.name} added to cart!`);
+  };
 
   const currentSlide = slides[activeSlide];
 
@@ -183,22 +200,30 @@ export default function Home() {
 
   const previousSlide = () => {
     setActiveSlide(
-      (previous) => (previous - 1 + slides.length) % slides.length,
+      (previous) => (previous - 1 + slides.length) % slides.length
     );
   };
 
   return (
     <div className="overflow-hidden bg-[#FCFDF9] text-gray-800">
       {/* Hero Section */}
-      <section className="relative mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-        <div className="relative min-h-[480px] overflow-hidden rounded-3xl bg-green-950 sm:min-h-[520px] lg:min-h-[570px]">
+      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+        <div
+          className="relative min-h-[480px] overflow-hidden rounded-3xl bg-green-950 shadow-xl sm:min-h-[520px] lg:min-h-[570px]"
+          aria-roledescription="carousel"
+          aria-label="GreenBasket grocery highlights"
+        >
+          {/* Background Images */}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSlide}
-              initial={{ opacity: 0, scale: 1.04 }}
+              initial={{ opacity: 0, scale: 1.08 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.6 }}
+              transition={{
+                opacity: { duration: 0.7 },
+                scale: { duration: 5, ease: "linear" },
+              }}
               className="absolute inset-0 bg-cover bg-center"
               style={{
                 backgroundImage: `url("${currentSlide.image}")`,
@@ -206,47 +231,52 @@ export default function Home() {
             />
           </AnimatePresence>
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#092F20]/95 via-[#123C29]/80 to-transparent" />
+          {/* Dark Green Image Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#062719]/95 via-[#0B3524]/80 to-[#0B3524]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#062719]/50 via-transparent to-transparent" />
 
+          {/* Hero Content */}
           <div className="relative z-10 flex min-h-[480px] items-center px-6 py-16 sm:min-h-[520px] sm:px-12 lg:min-h-[570px] lg:px-16">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeSlide}
-                initial={{ opacity: 0, y: 25 }}
+                initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
-                transition={{ duration: 0.5 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.55, ease: "easeOut" }}
                 className="max-w-2xl"
               >
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100 backdrop-blur-sm sm:text-sm">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100 shadow-sm backdrop-blur-md sm:text-sm">
                   <Sparkles size={15} />
                   {currentSlide.tag}
                 </span>
 
-                <h1 className="mt-7 whitespace-pre-line text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-7xl">
+                <h1 className="mt-7 whitespace-pre-line text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-7xl">
                   {currentSlide.title}
                 </h1>
 
-                <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/90 sm:text-base sm:leading-8">
+                <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/95 drop-shadow-sm sm:text-base sm:leading-8">
                   {currentSlide.description}
                 </p>
 
                 <Link
                   href="/shop"
-                  className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-white sm:px-8 sm:py-4"
+                  className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-2xl sm:px-8 sm:py-4"
                 >
-                  {currentSlide.button}
+                  Shop Now
                   <ArrowRight size={18} />
                 </Link>
               </motion.div>
             </AnimatePresence>
           </div>
 
+          {/* Slider Controls */}
           <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 sm:bottom-9 sm:right-10">
             <button
+              type="button"
               onClick={previousSlide}
               aria-label="Previous slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white hover:text-green-900"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
             >
               <ChevronLeft size={21} />
             </button>
@@ -254,22 +284,25 @@ export default function Home() {
             <div className="flex items-center gap-2">
               {slides.map((slide, index) => (
                 <button
+                  type="button"
                   key={slide.tag}
                   onClick={() => setActiveSlide(index)}
                   aria-label={`Go to slide ${index + 1}`}
-                  className={`h-2 rounded-full transition-all ${
+                  aria-current={activeSlide === index ? "true" : undefined}
+                  className={`h-2 rounded-full transition-all duration-300 ${
                     activeSlide === index
                       ? "w-8 bg-[#D8F36A]"
-                      : "w-2 bg-white/60"
+                      : "w-2 bg-white/60 hover:bg-white"
                   }`}
                 />
               ))}
             </div>
 
             <button
+              type="button"
               onClick={nextSlide}
               aria-label="Next slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white hover:text-green-900"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
             >
               <ChevronRight size={21} />
             </button>
@@ -407,14 +440,14 @@ export default function Home() {
                       </p>
                     </div>
 
-                 <button
-  type="button"
-  onClick={() => handleAddToCart(product)}
-  className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition hover:bg-green-800 sm:text-sm"
->
-  <ShoppingCart size={15} />
-  Add
-</button>
+                    <button
+                      type="button"
+                      onClick={() => handleAddToCart(product)}
+                      className="flex h-10 items-center gap-2 rounded-full bg-green-700 px-4 text-xs font-bold text-white transition hover:bg-green-800 sm:text-sm"
+                    >
+                      <ShoppingCart size={15} />
+                      Add
+                    </button>
                   </div>
                 </div>
               </motion.article>
