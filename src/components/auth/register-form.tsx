@@ -30,14 +30,36 @@ export default function RegisterForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
-const [formData, setFormData] = useState({
-  name: "",
-  email: "",
-  profileImage: "",
-  password: "",
-  confirmPassword: "",
-  role: "customer",
-});
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    profileImage: "",
+    password: "",
+    confirmPassword: "",
+    role: "customer",
+  });
+
+  const getPasswordError = (password: string) => {
+    if (!password) return "";
+    if (password.length < 6) {
+      return "Password must be at least 6 characters.";
+    }
+    if (!/[A-Z]/.test(password)) {
+      return "Password must contain at least one uppercase letter.";
+    }
+    if (!/[a-z]/.test(password)) {
+      return "Password must contain at least one lowercase letter.";
+    }
+    return "";
+  };
+
+  const passwordError = getPasswordError(formData.password);
+
+  const confirmPasswordError =
+    formData.confirmPassword &&
+    formData.password !== formData.confirmPassword
+      ? "Passwords do not match."
+      : "";
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -56,23 +78,23 @@ const [formData, setFormData] = useState({
       return;
     }
 
-    if (formData.password.length < 6) {
-      toast.error("Password must be at least 6 characters.");
+    if (!formData.email.trim()) {
+      toast.error("Please enter your email address.");
       return;
     }
 
-    if (!/[A-Z]/.test(formData.password)) {
-      toast.error("Password must contain at least one uppercase letter.");
+    if (passwordError) {
+      toast.error(passwordError);
       return;
     }
 
-    if (!/[a-z]/.test(formData.password)) {
-      toast.error("Password must contain at least one lowercase letter.");
+    if (!formData.confirmPassword) {
+      toast.error("Please confirm your password.");
       return;
     }
 
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("Passwords do not match.");
+    if (confirmPasswordError) {
+      toast.error(confirmPasswordError);
       return;
     }
 
@@ -84,22 +106,22 @@ const [formData, setFormData] = useState({
         headers: {
           "Content-Type": "application/json",
         },
- body: JSON.stringify({
-  name: formData.name.trim(),
-  email: formData.email.trim(),
-  profileImage: formData.profileImage.trim(),
-  password: formData.password,
-  role: formData.role,
-}),
-});
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          profileImage: formData.profileImage.trim(),
+          password: formData.password,
+          role: formData.role,
+        }),
+      });
 
-const data = await response.json();
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Registration failed.");
       }
 
-     toast.success("Account created successfully!")
+      toast.success("Account created successfully!");
       router.push("/login");
     } catch (error) {
       toast.error(
@@ -150,9 +172,8 @@ const data = await response.json();
   };
 
   return (
-    <section className="flex min-h-[75vh] items-center justify-center bg-[#F8FAF7] px-4 py-12 sm:px-6 lg:py-16">
+    <section className="flex min-h-[75vh] items-center justify-center bg-[#F8FAF7] px-4 py-8 sm:px-6 lg:py-10">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-green-900/10 lg:grid-cols-2">
-
         {/* Left Information Panel */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#173F2D] p-10 text-white lg:flex">
           <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-green-400/20 blur-3xl" />
@@ -166,18 +187,18 @@ const data = await response.json();
               <span className="text-2xl font-extrabold">GreenBasket</span>
             </Link>
 
-            <div className="mt-24">
+            <div className="mt-20">
               <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100">
                 JOIN OUR COMMUNITY
               </span>
 
-              <h2 className="mt-7 text-4xl font-extrabold leading-tight">
+              <h2 className="mt-6 text-4xl font-extrabold leading-tight">
                 Start Your
                 <br />
                 Fresh Journey!
               </h2>
 
-              <p className="mt-5 max-w-sm text-base leading-8 text-green-100/80">
+              <p className="mt-4 max-w-sm text-base leading-7 text-green-100/80">
                 Create your GreenBasket account and enjoy a smarter,
                 healthier, and more convenient grocery shopping experience.
               </p>
@@ -190,10 +211,9 @@ const data = await response.json();
         </div>
 
         {/* Registration Form */}
-        <div className="flex items-center justify-center p-6 sm:p-10 lg:p-12">
+        <div className="flex items-center justify-center p-5 sm:p-8 lg:p-8">
           <div className="w-full max-w-md">
-
-            <div className="mb-7 lg:hidden">
+            <div className="mb-5 lg:hidden">
               <Link href="/" className="inline-flex items-center gap-2">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-white">
                   <ShoppingBasket size={23} />
@@ -205,34 +225,33 @@ const data = await response.json();
             </div>
 
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-green-600">
+              <p className="text-xs font-bold uppercase tracking-widest text-green-600">
                 Join GreenBasket
               </p>
 
-              <h1 className="mt-2 text-3xl font-extrabold text-gray-900 sm:text-4xl">
+              <h1 className="mt-1.5 text-3xl font-extrabold text-gray-900">
                 Create Account
               </h1>
 
-              <p className="mt-3 text-sm leading-6 text-gray-500">
+              <p className="mt-1.5 text-sm text-gray-500">
                 Fill in your information to get started.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-
+            <form onSubmit={handleSubmit} className="mt-5 space-y-3">
               {/* Full Name */}
               <div>
                 <label
                   htmlFor="name"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className="mb-1 block text-sm font-semibold text-gray-700"
                 >
                   Full Name
                 </label>
 
                 <div className="relative">
                   <User
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={18}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
 
                   <input
@@ -244,7 +263,7 @@ const data = await response.json();
                     placeholder="Enter your full name"
                     autoComplete="name"
                     required
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+                    className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
                   />
                 </div>
               </div>
@@ -253,15 +272,15 @@ const data = await response.json();
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className="mb-1 block text-sm font-semibold text-gray-700"
                 >
                   Email Address
                 </label>
 
                 <div className="relative">
                   <Mail
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={18}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
 
                   <input
@@ -273,34 +292,34 @@ const data = await response.json();
                     placeholder="you@example.com"
                     autoComplete="email"
                     required
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+                    className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
                   />
                 </div>
               </div>
 
               {/* Photo URL */}
-<div>
-  <label
-    htmlFor="profileImage"
-    className="mb-2 block text-sm font-semibold text-gray-700"
-  >
-    Photo URL
-  </label>
+              <div>
+                <label
+                  htmlFor="profileImage"
+                  className="mb-1 block text-sm font-semibold text-gray-700"
+                >
+                  Photo URL (Optional)
+                </label>
 
-  <input
-    id="profileImage"
-    name="profileImage"
-    type="url"
-    value={formData.profileImage}
-    onChange={handleChange}
-    placeholder="https://example.com/photo.jpg"
-    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
-  />
-</div>
+                <input
+                  id="profileImage"
+                  name="profileImage"
+                  type="url"
+                  value={formData.profileImage}
+                  onChange={handleChange}
+                  placeholder="https://example.com/photo.jpg"
+                  className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+                />
+              </div>
 
               {/* Account Role */}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label className="mb-1 block text-sm font-semibold text-gray-700">
                   Select Account Type
                 </label>
 
@@ -313,13 +332,13 @@ const data = await response.json();
                         role: "customer",
                       }))
                     }
-                    className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 p-3 text-sm font-semibold transition ${
+                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-2 text-sm font-semibold transition ${
                       formData.role === "customer"
                         ? "border-green-600 bg-green-50 text-green-800"
                         : "border-gray-200 bg-white text-gray-500 hover:border-green-300"
                     }`}
                   >
-                    <UserRound size={22} />
+                    <UserRound size={19} />
                     Customer
                   </button>
 
@@ -331,13 +350,13 @@ const data = await response.json();
                         role: "store_manager",
                       }))
                     }
-                    className={`flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl border-2 p-3 text-sm font-semibold transition ${
+                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-2 text-sm font-semibold transition ${
                       formData.role === "store_manager"
                         ? "border-green-600 bg-green-50 text-green-800"
                         : "border-gray-200 bg-white text-gray-500 hover:border-green-300"
                     }`}
                   >
-                    <Store size={22} />
+                    <Store size={19} />
                     Store Manager
                   </button>
                 </div>
@@ -347,15 +366,15 @@ const data = await response.json();
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className="mb-1 block text-sm font-semibold text-gray-700"
                 >
                   Password
                 </label>
 
                 <div className="relative">
                   <LockKeyhole
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={18}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
 
                   <input
@@ -367,38 +386,48 @@ const data = await response.json();
                     placeholder="Create a password"
                     autoComplete="new-password"
                     required
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-12 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+                    aria-invalid={Boolean(passwordError)}
+                    className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-11 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-4 focus:ring-green-100 ${
+                      passwordError
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-gray-200 focus:border-green-600"
+                    }`}
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-700"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-green-700"
                   >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
 
-                <p className="mt-2 text-xs text-gray-400">
-                  At least 6 characters, including uppercase and lowercase
-                  letters.
-                </p>
+                {passwordError ? (
+                  <p className="mt-1 text-xs font-medium text-red-600" role="alert">
+                    {passwordError}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-xs text-gray-400">
+                    At least 6 characters, including uppercase and lowercase letters.
+                  </p>
+                )}
               </div>
 
               {/* Confirm Password */}
               <div>
                 <label
                   htmlFor="confirmPassword"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className="mb-1 block text-sm font-semibold text-gray-700"
                 >
                   Confirm Password
                 </label>
 
                 <div className="relative">
                   <LockKeyhole
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                    size={18}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
 
                   <input
@@ -410,7 +439,12 @@ const data = await response.json();
                     placeholder="Confirm your password"
                     autoComplete="new-password"
                     required
-                    className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-12 pr-12 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-100"
+                    aria-invalid={Boolean(confirmPasswordError)}
+                    className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-11 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:bg-white focus:ring-4 focus:ring-green-100 ${
+                      confirmPasswordError
+                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                        : "border-gray-200 focus:border-green-600"
+                    }`}
                   />
 
                   <button
@@ -421,22 +455,28 @@ const data = await response.json();
                     aria-label={
                       showConfirmPassword ? "Hide password" : "Show password"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-700"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-green-700"
                   >
                     {showConfirmPassword ? (
-                      <EyeOff size={19} />
+                      <EyeOff size={18} />
                     ) : (
-                      <Eye size={19} />
+                      <Eye size={18} />
                     )}
                   </button>
                 </div>
+
+                {confirmPasswordError && (
+                  <p className="mt-1 text-xs font-medium text-red-600" role="alert">
+                    {confirmPasswordError}
+                  </p>
+                )}
               </div>
 
               {/* Submit */}
               <button
                 type="submit"
                 disabled={isLoading || isGoogleLoading}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-5 text-sm font-bold text-white shadow-lg shadow-green-700/20 transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-5 text-sm font-bold text-white shadow-lg shadow-green-700/20 transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isLoading ? "Please wait..." : "Create Account"}
                 {!isLoading && <ArrowRight size={18} />}
@@ -444,7 +484,7 @@ const data = await response.json();
             </form>
 
             {/* Divider */}
-            <div className="my-6 flex items-center gap-4">
+            <div className="my-4 flex items-center gap-3">
               <div className="h-px flex-1 bg-gray-200" />
               <span className="text-xs font-medium text-gray-400">
                 OR SIGN UP WITH
@@ -452,7 +492,7 @@ const data = await response.json();
               <div className="h-px flex-1 bg-gray-200" />
             </div>
 
-            {/* Real Google Sign Up */}
+            {/* Google Sign Up */}
             <div className="flex justify-center">
               {isGoogleLoading ? (
                 <p className="text-sm font-medium text-green-700">
@@ -480,7 +520,7 @@ const data = await response.json();
               )}
             </div>
 
-            <p className="mt-6 text-center text-sm text-gray-500">
+            <p className="mt-5 text-center text-sm text-gray-500">
               Already have an account?{" "}
               <Link
                 href="/login"
