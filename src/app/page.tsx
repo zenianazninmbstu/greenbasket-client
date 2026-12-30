@@ -138,65 +138,91 @@ const benefits = [
 ];
 
 export default function Home() {
-  const [activeSlide, setActiveSlide] = useState(0);
 
-  // Automatically change hero slides every 5 seconds.
-  useEffect(() => {
-    const sliderInterval = setInterval(() => {
-      setActiveSlide((previous) => (previous + 1) % slides.length);
-    }, 5000);
+const [activeSlide, setActiveSlide] = useState(0);
+const [direction, setDirection] = useState(1);
 
-    return () => clearInterval(sliderInterval);
-  }, []);
-
-  const handleAddToCart = (product: (typeof products)[number]) => {
-    const cartKey = getCartStorageKey();
-    const savedCart = localStorage.getItem(cartKey);
-    let cart = [];
-
-    try {
-      cart = savedCart ? JSON.parse(savedCart) : [];
-      if (!Array.isArray(cart)) cart = [];
-    } catch {
-      cart = [];
-    }
-
-    const existingItem = cart.find(
-      (item: {
-        productId?: string | number;
-        _id?: string;
-        id?: string | number;
-      }) =>
-        String(item.productId ?? item._id ?? item.id) ===
-        String(product.id)
-    );
-
-    if (existingItem) {
-      existingItem.quantity += 1;
-    } else {
-      cart.push({
-        productId: product.id,
-        _id: String(product.id),
-        name: product.name,
-        price: product.price,
-        image: product.image,
-        quantity: 1,
-        unit: product.unit,
-        stock: 99,
-      });
-    }
-
-    localStorage.setItem(cartKey, JSON.stringify(cart));
-    window.dispatchEvent(new Event("greenbasket-update"));
-
-    toast.success(`${product.name} added to cart!`);
-  };
-
-  const currentSlide = slides[activeSlide];
-
-  const nextSlide = () => {
+// Automatically change slides every 5 seconds.
+useEffect(() => {
+  const sliderInterval = setInterval(() => {
+    setDirection(1);
     setActiveSlide((previous) => (previous + 1) % slides.length);
-  };
+  }, 5000);
+
+  return () => clearInterval(sliderInterval);
+}, []);
+
+const handleAddToCart = (product: (typeof products)[number]) => {
+  const cartKey = getCartStorageKey();
+  const savedCart = localStorage.getItem(cartKey);
+  let cart = [];
+
+  try {
+    cart = savedCart ? JSON.parse(savedCart) : [];
+    if (!Array.isArray(cart)) cart = [];
+  } catch {
+    cart = [];
+  }
+
+  const existingItem = cart.find(
+    (item: {
+      productId?: string | number;
+      _id?: string;
+      id?: string | number;
+    }) =>
+      String(item.productId ?? item._id ?? item.id) ===
+      String(product.id)
+  );
+
+  if (existingItem) {
+    existingItem.quantity += 1;
+  } else {
+    cart.push({
+      productId: product.id,
+      _id: String(product.id),
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      quantity: 1,
+      unit: product.unit,
+      stock: 99,
+    });
+  }
+
+  localStorage.setItem(cartKey, JSON.stringify(cart));
+  window.dispatchEvent(new Event("greenbasket-update"));
+
+  toast.success(`${product.name} added to cart!`);
+};
+
+const currentSlide = slides[activeSlide];
+
+const nextSlide = () => {
+  setDirection(1);
+  setActiveSlide((previous) => (previous + 1) % slides.length);
+};
+
+const previousSlide = () => {
+  setDirection(-1);
+  setActiveSlide(
+    (previous) => (previous - 1 + slides.length) % slides.length
+  );
+};
+
+const slideVariants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? "100%" : "-100%",
+    opacity: 1,
+  }),
+  center: {
+    x: "0%",
+    opacity: 1,
+  },
+  exit: (direction: number) => ({
+    x: direction > 0 ? "-100%" : "100%",
+    opacity: 1,
+  }),
+};
 
   const previousSlide = () => {
     setActiveSlide(
@@ -206,109 +232,119 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden bg-[#FCFDF9] text-gray-800">
-      {/* Hero Section */}
-      <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-        <div
-          className="relative min-h-[480px] overflow-hidden rounded-3xl bg-green-950 shadow-xl sm:min-h-[520px] lg:min-h-[570px]"
-          aria-roledescription="carousel"
-          aria-label="GreenBasket grocery highlights"
+     
+{/* Hero Section */}
+<section className="relative w-full overflow-hidden pt-0">
+  <div
+    className="relative min-h-[480px] w-full overflow-hidden rounded-none bg-green-950 sm:min-h-[560px] lg:min-h-[650px]"
+    aria-roledescription="carousel"
+    aria-label="GreenBasket grocery highlights"
+  >
+    {/* Sliding Background Images */}
+    <AnimatePresence initial={false} custom={direction} mode="sync">
+      <motion.div
+        key={activeSlide}
+        custom={direction}
+        variants={slideVariants}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{
+          x: {
+            duration: 0.8,
+            ease: [0.22, 1, 0.36, 1],
+          },
+          opacity: { duration: 0.8 },
+        }}
+        className="absolute inset-0 bg-cover bg-center"
+        style={{
+          backgroundImage: `url("${currentSlide.image}")`,
+        }}
+      />
+    </AnimatePresence>
+
+    {/* Image Overlay */}
+    <div className="absolute inset-0 bg-gradient-to-r from-[#062719]/95 via-[#0B3524]/75 to-[#0B3524]/20" />
+    <div className="absolute inset-0 bg-gradient-to-t from-[#062719]/60 via-transparent to-transparent" />
+
+    {/* Content */}
+    <div className="relative z-10 flex min-h-[480px] items-center px-5 py-20 sm:min-h-[560px] sm:px-12 lg:min-h-[650px] lg:px-20 xl:px-28">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeSlide}
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.45 }}
+          className="w-full max-w-2xl"
         >
-          {/* Background Images */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeSlide}
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{
-                opacity: { duration: 0.7 },
-                scale: { duration: 5, ease: "linear" },
-              }}
-              className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage: `url("${currentSlide.image}")`,
-              }}
-            />
-          </AnimatePresence>
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100 backdrop-blur-md sm:text-sm">
+            <Sparkles size={15} />
+            {currentSlide.tag}
+          </span>
 
-          {/* Dark Green Image Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#062719]/95 via-[#0B3524]/80 to-[#0B3524]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#062719]/50 via-transparent to-transparent" />
+          <h1 className="mt-7 whitespace-pre-line text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-7xl">
+            {currentSlide.title}
+          </h1>
 
-          {/* Hero Content */}
-          <div className="relative z-10 flex min-h-[480px] items-center px-6 py-16 sm:min-h-[520px] sm:px-12 lg:min-h-[570px] lg:px-16">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeSlide}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.55, ease: "easeOut" }}
-                className="max-w-2xl"
-              >
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100 shadow-sm backdrop-blur-md sm:text-sm">
-                  <Sparkles size={15} />
-                  {currentSlide.tag}
-                </span>
+          <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/95 sm:text-base sm:leading-8">
+            {currentSlide.description}
+          </p>
 
-                <h1 className="mt-7 whitespace-pre-line text-4xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-5xl lg:text-7xl">
-                  {currentSlide.title}
-                </h1>
+          <Link
+            href="/shop"
+            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white sm:px-8 sm:py-4"
+          >
+            Shop Now
+            <ArrowRight size={18} />
+          </Link>
+        </motion.div>
+      </AnimatePresence>
+    </div>
 
-                <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/95 drop-shadow-sm sm:text-base sm:leading-8">
-                  {currentSlide.description}
-                </p>
+    {/* Slider Controls */}
+    <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 sm:bottom-9 sm:right-10">
+      <button
+        type="button"
+        onClick={previousSlide}
+        aria-label="Previous slide"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
+      >
+        <ChevronLeft size={21} />
+      </button>
 
-                <Link
-                  href="/shop"
-                  className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-2xl sm:px-8 sm:py-4"
-                >
-                  Shop Now
-                  <ArrowRight size={18} />
-                </Link>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+      <div className="flex items-center gap-2">
+        {slides.map((slide, index) => (
+          <button
+            type="button"
+            key={slide.tag}
+            onClick={() => {
+              setDirection(index > activeSlide ? 1 : -1);
+              setActiveSlide(index);
+            }}
+            aria-label={`Go to slide ${index + 1}`}
+            aria-current={activeSlide === index ? "true" : undefined}
+            className={`h-2 rounded-full transition-all duration-300 ${
+              activeSlide === index
+                ? "w-8 bg-[#D8F36A]"
+                : "w-2 bg-white/60 hover:bg-white"
+            }`}
+          />
+        ))}
+      </div>
 
-          {/* Slider Controls */}
-          <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 sm:bottom-9 sm:right-10">
-            <button
-              type="button"
-              onClick={previousSlide}
-              aria-label="Previous slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
-            >
-              <ChevronLeft size={21} />
-            </button>
+      <button
+        type="button"
+        onClick={nextSlide}
+        aria-label="Next slide"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
+      >
+        <ChevronRight size={21} />
+      </button>
+    </div>
+  </div>
+</section>
 
-            <div className="flex items-center gap-2">
-              {slides.map((slide, index) => (
-                <button
-                  type="button"
-                  key={slide.tag}
-                  onClick={() => setActiveSlide(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                  aria-current={activeSlide === index ? "true" : undefined}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    activeSlide === index
-                      ? "w-8 bg-[#D8F36A]"
-                      : "w-2 bg-white/60 hover:bg-white"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Next slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-green-900"
-            >
-              <ChevronRight size={21} />
-            </button>
-          </div>
-        </div>
-      </section>
 
       {/* Categories Section */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
