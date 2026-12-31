@@ -44,6 +44,7 @@ type Product = {
   store?: string | StoreInfo;
 };
 
+
 const slides = [
   {
     tag: "FRESHNESS AT YOUR DOORSTEP",
@@ -478,10 +479,11 @@ const slideVariants: Variants = {
 
 
      
+
 {/* Hero Section */}
 <section className="relative w-full overflow-hidden pt-0">
   <div
-    className="relative h-[400px] w-full overflow-hidden rounded-none bg-green-950 sm:h-[480px] lg:h-[540px]"
+    className="relative h-[432px] w-full overflow-hidden rounded-none bg-green-950"
     aria-roledescription="carousel"
     aria-label="GreenBasket grocery highlights"
   >
@@ -494,17 +496,17 @@ const slideVariants: Variants = {
         initial="enter"
         animate="center"
         exit="exit"
-transition={{
-  x: {
-    duration: 0.9,
-    ease: [0.22, 1, 0.36, 1],
-  },
-  scale: {
-    duration: 5,
-    ease: "easeInOut",
-  },
-  opacity: { duration: 0.8 },
-}}
+        transition={{
+          x: {
+            duration: 0.9,
+            ease: [0.22, 1, 0.36, 1],
+          },
+          scale: {
+            duration: 5,
+            ease: "easeInOut",
+          },
+          opacity: { duration: 0.8 },
+        }}
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage: `url("${currentSlide.image}")`,
@@ -517,14 +519,14 @@ transition={{
     <div className="absolute inset-0 bg-gradient-to-t from-[#062719]/60 via-transparent to-transparent" />
 
     {/* Content */}
-    <div className="relative z-10 flex h-full items-center px-5 py-12 sm:px-10 lg:px-16 xl:px-24">
+    <div className="relative z-10 flex h-[432px] items-center px-5 py-12 sm:px-10 lg:px-16 xl:px-24">
       <AnimatePresence mode="wait">
         <motion.div
           key={activeSlide}
-         initial={{ opacity: 0, y: 25 }}
-animate={{ opacity: 1, y: 0 }}
-exit={{ opacity: 0, y: -20 }}
-transition={{ duration: 0.45 }}
+          initial={{ opacity: 0, y: 25 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.45 }}
           className="w-full max-w-2xl"
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold tracking-widest text-green-100 backdrop-blur-md sm:text-sm">
@@ -532,47 +534,9 @@ transition={{ duration: 0.45 }}
             {currentSlide.tag}
           </span>
 
-
-
-<h1 className="mt-5 whitespace-pre-line text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
- {currentSlide.title.split("\n").map((line, index) => {
-  const highlightedText =
-    activeSlide === 0 && index === 1
-      ? "Happy"
-      : activeSlide === 1 && index === 0
-        ? "Fresh"
-        : activeSlide === 2 && index === 1
-          ? "Shop Smarter"
-          : "";
-
-  if (!highlightedText) {
-    return (
-      <span key={index} className="block">
-        {line}
-      </span>
-    );
-  }
-
-  const parts = line.split(highlightedText);
-
-  return (
-    <span key={index} className="block">
-      {parts.map((part, partIndex) => (
-        <span key={partIndex}>
-          {part}
-          {partIndex < parts.length - 1 && (
-            <span className="text-[#B9E4A5]">
-              {highlightedText}
-            </span>
-          )}
-        </span>
-      ))}
-    </span>
-  );
-})}
-</h1>
-
-
+          <h1 className="mt-5 whitespace-pre-line text-3xl font-extrabold leading-tight tracking-tight text-white drop-shadow-lg sm:text-4xl lg:text-5xl">
+            {currentSlide.title}
+          </h1>
 
           <p className="mt-6 max-w-lg text-sm leading-7 text-green-50/95 sm:text-base sm:leading-8">
             {currentSlide.description}
@@ -580,7 +544,7 @@ transition={{ duration: 0.45 }}
 
           <Link
             href="/shop"
-            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#B9E4A5] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-2 hover:scale-105 hover:bg-white hover:shadow-2xl active:scale-95 sm:px-8 sm:py-4"
+            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#B9E4A5] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white sm:px-8 sm:py-4"
           >
             Shop Now
             <ArrowRight size={18} />
@@ -613,7 +577,7 @@ transition={{ duration: 0.45 }}
             aria-current={activeSlide === index ? "true" : undefined}
             className={`h-2 rounded-full transition-all duration-300 ${
               activeSlide === index
-                ? "w-8 xl:bg-[#B9E4A5]"
+                ? "w-8 bg-[#B9E4A5]"
                 : "w-2 bg-white/60 hover:bg-white"
             }`}
           />
