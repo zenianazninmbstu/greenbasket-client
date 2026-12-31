@@ -299,16 +299,7 @@ for (let i = 0; i + 1 < discountedComboProducts.length; i += 2) {
     toast.success(`${product.name} added to cart!`);
   };
 
-  // Automatically change Hero slides every 5 seconds.
-  useEffect(() => {
-    const sliderInterval = setInterval(() => {
-      setDirection(1);
-      setActiveSlide((previous) => (previous + 1) % slides.length);
-    }, 5000);
-
-    return () => clearInterval(sliderInterval);
-  }, []);
-
+ 
   // Automatically change customer reviews every 5 seconds.
   useEffect(() => {
     const timer = setInterval(() => {
@@ -770,7 +761,34 @@ transition={{ duration: 0.45 }}
 
     {/* Product Cards */}
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {featuredProducts.map((product, index) => (
+            {loadingProducts ? (
+        [1, 2, 3, 4].map((item) => (
+          <div
+            key={item}
+            className="overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm"
+          >
+            <div className="h-52 animate-pulse bg-green-100 sm:h-56" />
+            <div className="space-y-3 p-4">
+              <div className="h-3 w-20 animate-pulse rounded bg-green-100" />
+              <div className="h-5 w-3/4 animate-pulse rounded bg-green-100" />
+              <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+              <div className="mt-4 flex justify-between">
+                <div className="h-6 w-16 animate-pulse rounded bg-green-100" />
+                <div className="h-10 w-20 animate-pulse rounded-full bg-green-100" />
+              </div>
+            </div>
+          </div>
+        ))
+      ) : productError ? (
+        <p className="col-span-full py-8 text-center text-sm text-red-600">
+          Unable to load featured products. Please try again later.
+        </p>
+      ) : featuredProducts.length === 0 ? (
+        <p className="col-span-full py-8 text-center text-sm text-gray-500">
+          No featured products available right now.
+        </p>
+      ) : null}
+      {!loadingProducts && !productError && featuredProducts.map((product, index) => (
         <motion.article
           key={product._id}
           initial={{ opacity: 0, y: 25 }}
