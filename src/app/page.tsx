@@ -480,6 +480,7 @@ const slideVariants: Variants = {
 
      
 
+
 {/* Hero Section */}
 <section className="relative w-full overflow-hidden pt-0">
   <div
@@ -595,6 +596,7 @@ const slideVariants: Variants = {
     </div>
   </div>
 </section>
+
 
 
       
