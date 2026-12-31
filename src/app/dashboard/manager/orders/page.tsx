@@ -41,10 +41,23 @@ const statuses = [
   "pending",
   "confirmed",
   "processing",
+  "ready_for_delivery",
+  "out_for_delivery",
   "shipped",
   "delivered",
   "cancelled",
 ];
+
+const statusLabels: Record<string, string> = {
+  pending: "Pending",
+  confirmed: "Confirmed",
+  processing: "Processing",
+  ready_for_delivery: "Ready for Delivery",
+  out_for_delivery: "Out for Delivery",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
 export default function ManagerOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -252,8 +265,8 @@ export default function ManagerOrdersPage() {
                       </p>
                     </div>
 
-                    <span className="rounded-full bg-green-50 px-3 py-2 text-xs font-bold capitalize text-green-700">
-                      {order.status}
+                    <span className="rounded-full bg-green-50 px-3 py-2 text-xs font-bold text-green-700">
+                      {statusLabels[order.status] || order.status}
                     </span>
                   </div>
 
@@ -266,11 +279,13 @@ export default function ManagerOrdersPage() {
                       <p className="text-sm text-gray-700">
                         Name: {customer}
                       </p>
-                      {order.user?.email && (
+
+                      {(order.user?.email || order.customer?.email) && (
                         <p className="mt-1 text-sm text-gray-600">
-                          Email: {order.user.email}
+                          Email: {order.user?.email || order.customer?.email}
                         </p>
                       )}
+
                       <p className="mt-1 text-sm text-gray-600">
                         Phone: {order.phone || "Not provided"}
                       </p>
@@ -308,7 +323,7 @@ export default function ManagerOrdersPage() {
                       <p className="mt-1 text-2xl font-bold text-green-700">
                         ৳{Number(order.total || 0).toFixed(2)}
                       </p>
-                      <p className="mt-1 text-xs capitalize text-gray-500">
+                      <p className="mt-1 text-xs text-gray-500">
                         Payment Status: {order.paymentStatus || "Unknown"}
                       </p>
                     </div>
@@ -317,17 +332,18 @@ export default function ManagerOrdersPage() {
                       <label className="mb-2 block text-sm font-semibold text-gray-700">
                         Update Order Status
                       </label>
+
                       <select
                         value={order.status}
                         disabled={updatingId === order._id}
                         onChange={(event) =>
                           updateStatus(order._id, event.target.value)
                         }
-                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm capitalize outline-none focus:border-green-600 disabled:opacity-50"
+                        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm outline-none focus:border-green-600 disabled:opacity-50"
                       >
                         {statuses.map((status) => (
                           <option key={status} value={status}>
-                            {status}
+                            {statusLabels[status]}
                           </option>
                         ))}
                       </select>
