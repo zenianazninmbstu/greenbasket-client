@@ -1242,7 +1242,7 @@ transition={{ duration: 0.45 }}
     <div className="mt-6 text-center">
       <Link
         href="/shop"
-        className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#365B0B] px-8 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-green-800 hover:shadow-xl"
+        className="inline-flex min-h-12 items-center gap-3 rounded-full bg-green-700 px-8 py-3.5 text-sm font-extrabold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-green-800 hover:shadow-xl"
       >
         Explore All Products
         <ArrowRight size={18} />
