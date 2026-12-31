@@ -64,8 +64,18 @@ interface Order {
   createdAt: string;
 }
 
+// Used for filtering orders (includes pending)
 const statuses: OrderStatus[] = [
   "pending",
+  "confirmed",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+// Backend-supported statuses for admin updates
+const updateStatuses: OrderStatus[] = [
   "confirmed",
   "processing",
   "shipped",
@@ -320,11 +330,11 @@ export default function AdminOrdersPage() {
             className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-green-600"
           >
             <option value="all">All Orders</option>
-            {statuses.map((status) => (
-              <option key={status} value={status}>
-                {status.charAt(0).toUpperCase() + status.slice(1)}
-              </option>
-            ))}
+        {updateStatuses.map((status) => (
+  <option key={status} value={status}>
+    {status}
+  </option>
+))}
           </select>
         </div>
 

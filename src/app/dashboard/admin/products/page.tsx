@@ -610,6 +610,171 @@ const confirmDelete = async () => {
           </div>
         </div>
       )}
+      {editingProduct && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-6">
+    <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900">
+            Edit Product
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Update product information.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setEditingProduct(null)}
+          className="rounded-lg px-3 py-2 text-xl text-gray-500 hover:bg-gray-100"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form onSubmit={handleUpdate} className="space-y-4">
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            Product Name
+          </label>
+          <input
+            required
+            value={form.name}
+            onChange={(e) =>
+              setForm({ ...form, name: e.target.value })
+            }
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <textarea
+            required
+            rows={3}
+            value={form.description}
+            onChange={(e) =>
+              setForm({ ...form, description: e.target.value })
+            }
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Category
+            </label>
+            <input
+              required
+              value={form.category}
+              onChange={(e) =>
+                setForm({ ...form, category: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Unit
+            </label>
+            <input
+              required
+              value={form.unit}
+              onChange={(e) =>
+                setForm({ ...form, unit: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Price
+            </label>
+            <input
+              required
+              type="number"
+              min="0"
+              value={form.price}
+              onChange={(e) =>
+                setForm({ ...form, price: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Original Price
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={form.originalPrice}
+              onChange={(e) =>
+                setForm({ ...form, originalPrice: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Stock
+            </label>
+            <input
+              required
+              type="number"
+              min="0"
+              value={form.stock}
+              onChange={(e) =>
+                setForm({ ...form, stock: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-gray-700">
+              Image URL
+            </label>
+            <input
+              required
+              type="url"
+              value={form.image}
+              onChange={(e) =>
+                setForm({ ...form, image: e.target.value })
+              }
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={() => setEditingProduct(null)}
+            className="rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {saving ? "Updating..." : "Update Product"}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+)}
     </main>
   );
 }

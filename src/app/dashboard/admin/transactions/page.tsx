@@ -49,7 +49,7 @@ export default function AdminTransactionsPage() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/transactions?status=${filter}`,
+        `${process.env.NEXT_PUBLIC_API_URL || "https://greenbasket-server-henna.vercel.app/api"}/admin/transactions?status=${filter}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

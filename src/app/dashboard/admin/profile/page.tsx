@@ -29,7 +29,10 @@ export default function AdminProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const API_URL = "http://localhost:5000/api/auth/admin/profile";
+  const API_URL = `${
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://greenbasket-server-henna.vercel.app/api"
+}/auth/admin/profile`;
 
   const fetchProfile = useCallback(async () => {
     setLoading(true);
