@@ -43,10 +43,7 @@ export default function RootLayout({
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+   <html lang="en" data-scroll-behavior="smooth">
       <body className="min-h-full flex flex-col">
         <GoogleOAuthProvider clientId={googleClientId}>
           <Navbar />

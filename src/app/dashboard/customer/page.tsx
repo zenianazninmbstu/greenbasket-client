@@ -160,16 +160,63 @@ export default function CustomerDashboardPage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <RefreshCw
-          className="animate-spin text-green-700"
-          size={32}
-        />
+ if (loading) {
+  return (
+    <main className="min-h-screen w-full bg-[#f6f8f5] p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto w-full max-w-7xl animate-pulse space-y-8">
+        {/* Dashboard Heading Skeleton */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-3">
+            <div className="h-8 w-64 rounded-lg bg-gray-200" />
+            <div className="h-4 w-80 max-w-full rounded bg-gray-200" />
+          </div>
+          <div className="h-12 w-48 rounded-xl bg-green-100" />
+        </div>
+
+        {/* Statistics Skeleton */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((item) => (
+            <div
+              key={item}
+              className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
+            >
+              <div className="flex items-center justify-between">
+                <div className="space-y-3">
+                  <div className="h-4 w-28 rounded bg-gray-200" />
+                  <div className="h-9 w-16 rounded bg-gray-200" />
+                </div>
+                <div className="h-12 w-12 rounded-xl bg-green-100" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Recent Orders Skeleton */}
+        <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+          <div className="border-b border-gray-100 p-5">
+            <div className="h-6 w-36 rounded bg-gray-200" />
+            <div className="mt-3 h-4 w-64 max-w-full rounded bg-gray-100" />
+          </div>
+
+          <div className="space-y-5 p-5">
+            {[1, 2, 3, 4, 5].map((item) => (
+              <div
+                key={item}
+                className="flex flex-wrap items-center justify-between gap-4"
+              >
+                <div className="h-4 w-28 rounded bg-gray-200" />
+                <div className="h-4 w-24 rounded bg-gray-100" />
+                <div className="h-4 w-16 rounded bg-gray-100" />
+                <div className="h-4 w-20 rounded bg-gray-200" />
+                <div className="h-7 w-20 rounded-full bg-green-100" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    );
-  }
+    </main>
+  );
+}
 
   return (
     <div className="relative flex min-h-screen w-full items-stretch bg-[#f6f8f5]">

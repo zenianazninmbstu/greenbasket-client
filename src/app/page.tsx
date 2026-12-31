@@ -561,7 +561,7 @@ transition={{ duration: 0.45 }}
         <span key={partIndex}>
           {part}
           {partIndex < parts.length - 1 && (
-            <span className="text-[#B9E4A5]">
+            <span className="text-green-950">
               {highlightedText}
             </span>
           )}
@@ -580,7 +580,7 @@ transition={{ duration: 0.45 }}
 
           <Link
             href="/shop"
-            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-2 hover:scale-105 hover:bg-white hover:shadow-2xl active:scale-95 sm:px-8 sm:py-4"
+            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#B9E4A5] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-2 hover:scale-105 hover:bg-white hover:shadow-2xl active:scale-95 sm:px-8 sm:py-4"
           >
             Shop Now
             <ArrowRight size={18} />
@@ -613,7 +613,7 @@ transition={{ duration: 0.45 }}
             aria-current={activeSlide === index ? "true" : undefined}
             className={`h-2 rounded-full transition-all duration-300 ${
               activeSlide === index
-                ? "w-8 bg-[#D8F36A]"
+                ? "w-8 xl:bg-[#B9E4A5]"
                 : "w-2 bg-white/60 hover:bg-white"
             }`}
           />
@@ -975,7 +975,7 @@ transition={{ duration: 0.45 }}
               <div className="absolute inset-0 bg-gradient-to-t from-green-950/70 via-transparent to-transparent" />
 
               
-              <div className="absolute bottom-5 left-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D8F36A] text-green-950 shadow-lg">
+              <div className="absolute bottom-5 left-5 flex h-12 w-12 items-center justify-center rounded-2xl xl:bg-[#B9E4A5] text-green-950 shadow-lg">
                 <Icon size={24} />
               </div>
             </div>
@@ -989,7 +989,7 @@ transition={{ duration: 0.45 }}
                 {step.description}
               </p>
 
-              <div className="mt-6 h-1 w-12 rounded-full bg-[#D8F36A] transition-all duration-500 group-hover:w-20" />
+              <div className="mt-6 h-1 w-12 rounded-full xl:bg-[#B9E4A5] transition-all duration-500 group-hover:w-20" />
             </div>
           </motion.article>
         );
@@ -1118,7 +1118,7 @@ transition={{ duration: 0.45 }}
                         </span>
                       </div>
 
-                      <span className="mt-1 rounded-full bg-[#D8F36A] px-3 py-0.5 text-[10px] font-black text-red-800">
+                      <span className="mt-1 rounded-full xl:bg-[#B9E4A5] px-3 py-0.5 text-[10px] font-black text-red-800">
                         OFF
                       </span>
                     </div>
@@ -1174,7 +1174,7 @@ transition={{ duration: 0.45 }}
 >
   <Link
     href={`/shop/${product._id}`}
-    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#365B0B] px-4 py-3 text-sm font-black text-white transition-colors duration-300 hover:bg-green-800 hover:shadow-lg"
+    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#B9E4A5] px-4 py-3 text-sm font-black text-green-950 transition-all duration-300 hover:bg-green-200 hover:shadow-lg"
   >
     SHOP NOW
     <ArrowRight size={17} />
@@ -1496,7 +1496,7 @@ className="group w-full min-w-0 shrink-0 basis-full snap-start overflow-hidden r
 
                   <Link
                     href={`/combos/${comboId}`}
-                    className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#365B0B] px-4 py-3 text-sm font-black text-white transition-all duration-300 hover:bg-green-800 hover:shadow-lg active:scale-95"
+                    className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#B9E4A5] px-4 py-3 text-sm font-black text-green-950 transition-all duration-300 hover:bg-green-200 hover:shadow-lg active:scale-95"
                   >
                     View Details
                     <ArrowRight size={16} />
