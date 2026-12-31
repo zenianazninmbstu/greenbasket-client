@@ -1,6 +1,7 @@
 
 "use client";
 
+
 import Link from "next/link";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
@@ -183,6 +184,7 @@ export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [direction, setDirection] = useState(1);
 
+
   const [products, setProducts] = useState<Product[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [productError, setProductError] = useState("");
@@ -196,7 +198,15 @@ export default function Home() {
   const comboCarouselRef = useRef<HTMLDivElement>(null);
 
   const currentSlide = slides[activeSlide];
+// Automatically change Hero slides every 5 seconds.
+useEffect(() => {
+  const sliderInterval = setInterval(() => {
+    setDirection(1);
+    setActiveSlide((previous) => (previous + 1) % slides.length);
+  }, 5000);
 
+  return () => clearInterval(sliderInterval);
+}, []);
   const featuredProducts = products.slice(0, 4);
 
   const discountedProducts = products.filter(
@@ -545,7 +555,7 @@ const slideVariants: Variants = {
 
           <Link
             href="/shop"
-            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#B9E4A5] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white sm:px-8 sm:py-4"
+            className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#D8F36A] px-7 py-3.5 text-sm font-bold text-green-950 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-white sm:px-8 sm:py-4"
           >
             Shop Now
             <ArrowRight size={18} />
@@ -578,7 +588,7 @@ const slideVariants: Variants = {
             aria-current={activeSlide === index ? "true" : undefined}
             className={`h-2 rounded-full transition-all duration-300 ${
               activeSlide === index
-                ? "w-8 bg-[#B9E4A5]"
+                ? "w-8 bg-[#D8F36A]"
                 : "w-2 bg-white/60 hover:bg-white"
             }`}
           />
@@ -596,7 +606,6 @@ const slideVariants: Variants = {
     </div>
   </div>
 </section>
-
 
 
       
