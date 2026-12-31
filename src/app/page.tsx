@@ -11,7 +11,7 @@ import {
   ShoppingCart,
   Truck,
   ShieldCheck,
-  Headphones,
+  
   Leaf,
   Clock3,
   ChevronLeft,
@@ -1280,7 +1280,27 @@ transition={{ duration: 0.45 }}
       </p>
     </motion.div>
 
-    {comboSets.length > 0 ? (
+    {loadingProducts ? (
+  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {[1, 2, 3, 4].map((item) => (
+      <div
+        key={item}
+        className="overflow-hidden rounded-3xl border border-green-100 bg-white p-3 shadow-sm"
+      >
+        <div className="h-52 animate-pulse rounded-2xl bg-green-100" />
+        <div className="space-y-3 p-4">
+          <div className="h-4 w-3/4 animate-pulse rounded bg-green-100" />
+          <div className="h-5 w-1/2 animate-pulse rounded bg-green-100" />
+          <div className="h-11 w-full animate-pulse rounded-xl bg-green-100" />
+        </div>
+      </div>
+    ))}
+  </div>
+) : productError ? (
+  <p className="py-10 text-center text-sm text-red-600">
+    Unable to load combo deals. Please try again later.
+  </p>
+) : comboSets.length > 0 ? (
       <>
        <div
   ref={comboCarouselRef}
