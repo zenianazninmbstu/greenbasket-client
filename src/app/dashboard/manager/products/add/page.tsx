@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ImagePlus,
   Loader2,
+    Store,
   PackagePlus,
   Upload,
   X,
@@ -43,6 +44,8 @@ export default function AddProductPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(false);
+    const [storeName, setStoreName] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [uploadMode, setUploadMode] = useState<"file" | "url">("file");
@@ -57,6 +60,57 @@ export default function AddProductPage() {
   stock: "",
   unit: "",
 });
+
+  useEffect(() => {
+    const fetchManagerProfile = async () => {
+      const token = localStorage.getItem("greenbasket-token");
+
+      if (!token) {
+        toast.error("Please login first.");
+        router.push("/login");
+        return;
+      }
+      if (profileLoading || !storeName.trim()) {
+  toast.error("Store information is not available. Please try again.");
+  return;
+}
+
+      try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load store information.");
+        }
+
+        if (data.user?.role !== "store_manager") {
+          throw new Error("Only store managers can add products.");
+        }
+
+        if (!data.user?.storeName?.trim()) {
+          throw new Error("No store name assigned to your account.");
+        }
+
+        setStoreName(data.user.storeName);
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Failed to load store information."
+        );
+      } finally {
+        setProfileLoading(false);
+      }
+    };
+
+    fetchManagerProfile();
+  }, [router]);
 
   // Clean up temporary image preview URLs.
   useEffect(() => {
@@ -300,6 +354,31 @@ export default function AddProductPage() {
                 </p>
               </div>
             </div>
+
+            <div className="sm:col-span-2">
+  <label className="mb-2 block text-sm font-semibold text-gray-700">
+    Store Name *
+  </label>
+
+  <div className="relative">
+    <Store
+      size={18}
+      className="absolute left-4 top-1/2 -translate-y-1/2 text-green-700"
+    />
+
+    <input
+      type="text"
+      value={profileLoading ? "Loading store name..." : storeName}
+      readOnly
+      disabled={profileLoading || !storeName}
+      className="w-full min-w-0 rounded-xl border border-green-200 bg-green-50 py-3 pl-11 pr-4 text-sm font-semibold text-[#174c3c] outline-none disabled:opacity-60"
+    />
+  </div>
+
+  <p className="mt-2 text-xs text-gray-500">
+    Your assigned store name. Only the administrator can change it.
+  </p>
+</div>
 
             <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -661,7 +740,7 @@ export default function AddProductPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || profileLoading || !storeName}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174c3c] px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#10392d] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
