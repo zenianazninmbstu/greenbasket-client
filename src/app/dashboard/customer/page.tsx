@@ -19,6 +19,15 @@ import {
   LogOut,
   ClipboardList,
 } from "lucide-react";
+
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import { toast } from "sonner";
 
 const API_URL =
@@ -399,6 +408,82 @@ export default function CustomerDashboardPage() {
               );
             })}
           </div>
+
+          {/* Order Status Chart */}
+<div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+  <div className="mb-5">
+    <h2 className="text-xl font-bold text-gray-900">
+      Order Status Overview
+    </h2>
+    <p className="mt-1 text-sm text-gray-500">
+      Visual summary of your grocery orders.
+    </p>
+  </div>
+
+  {totalOrders === 0 ? (
+    <div className="py-12 text-center">
+      <Package className="mx-auto h-12 w-12 text-gray-300" />
+      <p className="mt-3 text-sm text-gray-500">
+        No order data available yet.
+      </p>
+    </div>
+  ) : (
+    <div className="h-[300px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={[
+              {
+                name: "Pending",
+                value: pendingOrders,
+                color: "#EAB308",
+              },
+              {
+                name: "In Progress",
+                value: orders.filter((order) =>
+                  ["confirmed", "processing", "shipped"].includes(
+                    order.status
+                  )
+                ).length,
+                color: "#3B82F6",
+              },
+              {
+                name: "Delivered",
+                value: completedOrders,
+                color: "#16A34A",
+              },
+              {
+                name: "Cancelled",
+                value: cancelledOrders,
+                color: "#EF4444",
+              },
+            ].filter((item) => item.value > 0)}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="45%"
+            innerRadius={65}
+            outerRadius={95}
+            paddingAngle={4}
+            label
+          >
+            {[
+              "#EAB308",
+              "#3B82F6",
+              "#16A34A",
+              "#EF4444",
+            ].map((color, index) => (
+              <Cell key={index} fill={color} />
+            ))}
+          </Pie>
+
+          <Tooltip />
+          <Legend verticalAlign="bottom" height={35} />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  )}
+</div>
 
           {/* Recent Orders */}
           <div className="rounded-2xl border border-gray-100 bg-white shadow-sm">
