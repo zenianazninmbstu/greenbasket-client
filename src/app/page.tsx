@@ -561,7 +561,7 @@ transition={{ duration: 0.45 }}
         <span key={partIndex}>
           {part}
           {partIndex < parts.length - 1 && (
-            <span className="text-green-950">
+            <span className="text-[#B9E4A5]">
               {highlightedText}
             </span>
           )}
@@ -1174,7 +1174,7 @@ transition={{ duration: 0.45 }}
 >
   <Link
     href={`/shop/${product._id}`}
-    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#B9E4A5] px-4 py-3 text-sm font-black text-green-950 transition-all duration-300 hover:bg-green-200 hover:shadow-lg"
+    className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 text-sm font-black text-white transition-all duration-300 hover:bg-green-800 hover:shadow-lg"
   >
     SHOP NOW
     <ArrowRight size={17} />
@@ -1496,7 +1496,7 @@ className="group w-full min-w-0 shrink-0 basis-full snap-start overflow-hidden r
 
                   <Link
                     href={`/combos/${comboId}`}
-                    className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#B9E4A5] px-4 py-3 text-sm font-black text-green-950 transition-all duration-300 hover:bg-green-200 hover:shadow-lg active:scale-95"
+                    className="mt-auto flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-3 text-sm font-black text-white transition-all duration-300 hover:bg-green-800 hover:shadow-lg active:scale-95"
                   >
                     View Details
                     <ArrowRight size={16} />
