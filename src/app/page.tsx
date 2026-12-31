@@ -209,6 +209,44 @@ useEffect(() => {
 }, []);
   const featuredProducts = products.slice(0, 4);
 
+  // Fetch products from the server
+useEffect(() => {
+  const fetchProducts = async () => {
+    try {
+      setLoadingProducts(true);
+      setProductError("");
+
+      const response = await fetch(
+        `${API_URL}/products?page=1&limit=50`
+      );
+
+      if (!response.ok) {
+        throw new Error(`Failed to load products (${response.status})`);
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        throw new Error(data.message || "Could not load products.");
+      }
+
+      setProducts(data.products || []);
+    } catch (error) {
+      console.error("Product loading error:", error);
+
+      setProductError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+    } finally {
+      setLoadingProducts(false);
+    }
+  };
+
+  fetchProducts();
+}, []);
+
   const discountedProducts = products.filter(
     (product) =>
       product.originalPrice !== undefined &&
