@@ -538,16 +538,44 @@ const savedCart = localStorage.getItem(cartKey);
           </p>
         </div>
 
-        {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-96 animate-pulse rounded-2xl bg-white shadow-sm"
-              />
-            ))}
+       
+{loading ? (
+  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {Array.from({ length: 8 }).map((_, index) => (
+      <div
+        key={index}
+        className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm"
+      >
+        {/* Product Image Skeleton */}
+        <div className="relative h-56 animate-pulse bg-gray-200">
+          <div className="absolute right-3 top-3 h-10 w-10 rounded-full bg-gray-300" />
+        </div>
+
+        {/* Product Information Skeleton */}
+        <div className="space-y-4 p-4 animate-pulse">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-24 rounded-full bg-gray-200" />
+            <div className="h-3 w-16 rounded-full bg-gray-200" />
           </div>
-        ) : error ? (
+
+          <div className="h-5 w-3/4 rounded-full bg-gray-200" />
+
+          <div className="h-3 w-1/2 rounded-full bg-gray-200" />
+
+          <div className="h-6 w-20 rounded-full bg-gray-200" />
+
+          {/* Add to Cart Button Skeleton */}
+          <div className="h-11 w-full rounded-lg bg-gray-200" />
+
+          {/* View Details Button Skeleton */}
+          <div className="h-11 w-full rounded-lg bg-gray-100" />
+        </div>
+      </div>
+    ))}
+  </div>
+) : error ? (
+
+
           <div className="rounded-2xl border border-red-200 bg-white px-5 py-16 text-center">
             <Package className="mx-auto text-red-400" size={42} />
             <h3 className="mt-4 text-lg font-bold text-gray-800">
